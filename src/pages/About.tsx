@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import PageHero from '../components/PageHero';
 
 const About: React.FC = () => {
   useEffect(() => {
@@ -8,16 +9,12 @@ const About: React.FC = () => {
   return (
     <div className="bg-white dark:bg-gray-900">
       {/* Hero Section */}
-      <section
-        className="relative h-[75vh] md:h-[32rem] flex items-center justify-center bg-amber-50 dark:bg-amber-900/30 mb-8 md:mb-16 overflow-hidden bg-scroll md:bg-fixed"
-        style={{
-          backgroundImage: 'url(https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80)',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          backgroundSize: 'cover'
-        }}
+      <PageHero
+        imageUrl="https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=1200&q=80"
+        imagePosition="center"
+        height="h-[75vh] md:h-[32rem]"
+        overlayOpacity={40}
       >
-        <div className="absolute inset-0 bg-black/40 dark:bg-black/50" />
         <div className="relative z-10 text-center w-full max-w-2xl px-4 sm:px-6">
           <h1 className="text-3xl sm:text-4xl md:text-6xl font-extrabold mb-3 md:mb-4 text-white drop-shadow-md">
             Our Story, Your Coffee
@@ -26,7 +23,7 @@ const About: React.FC = () => {
             We're more than just a coffee shop; we're a community built on quality, passion, and a love for the perfect cup.
           </p>
         </div>
-      </section>
+      </PageHero>
 
       {/* Our Story with Image Gallery */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -64,7 +61,7 @@ const About: React.FC = () => {
             </div>
             <div className="h-48 sm:h-64 rounded-xl overflow-hidden shadow-xl">
               <img
-                src="https://images.unsplash.com/photo-1607681034512-1c9c5fbda608?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+                src="https://imagizer.imageshack.com/img924/8638/VJ0a5o.png"
                 alt="Coffee Roasting Process"
                 loading="lazy"
                 className="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300"

@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import PageHero from '../components/PageHero';
 import { Link } from 'react-router-dom';
 import AddToCartButton from '../components/cart/AddToCartButton';
 import muffinImg from '../assets/images/muffin.jpg';
 
-// Best practice: Move static data outside the component to prevent re-creation on every render.
 const menuItems = [
   {
     category: 'Coffee',
@@ -139,16 +139,24 @@ const Menu: React.FC = () => {
   };
 
   return (
-    <div className="py-12 bg-white dark:bg-gray-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-
-        {/* Header Section */}
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-gray-900 dark:text-white mb-4">Our Menu</h1>
-          <p className="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+    <div className="bg-white dark:bg-gray-900">
+      {/* Hero Section */}
+      <PageHero
+        imageUrl="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
+        imagePosition="center"
+        height="h-[50vh]"
+        overlayOpacity={70}
+      >
+        <div className="text-center">
+          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4 drop-shadow-md">Our Menu</h1>
+          <p className="text-xl text-amber-100 drop-shadow-sm max-w-2xl mx-auto">
             Handcrafted with the finest ingredients, from our classic coffee to fresh pastries.
           </p>
         </div>
+      </PageHero>
+
+      <div className="py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Order Type Toggle */}
         <div className="mb-12 flex flex-col items-center">
@@ -164,7 +172,7 @@ const Menu: React.FC = () => {
                 aria-pressed={orderType === 'delivery'}
               >
                 <span className="mr-2">
-                  <svg className={`transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 ${orderType === 'delivery' ? 'text-white' : 'text-gray-400'} group-hover:text-amber-300`} style={{ willChange: 'transform' }} xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M3 13v-2h2v2H3zm16-2v2h2v-2h-2zm-1.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-10 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm13.5-3V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1.18a3 3 0 0 0 5.64 0h2.36a3 3 0 0 0 5.64 0H19a2 2 0 0 0 2-2zm-2-7v7H5V7h14z"/></svg>
+                  <svg className={`transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 ${orderType === 'delivery' ? 'text-white' : 'text-gray-400'} group-hover:text-amber-300`} xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M3 13v-2h2v2H3zm16-2v2h2v-2h-2zm-1.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-10 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm13.5-3V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1.18a3 3 0 0 0 5.64 0h2.36a3 3 0 0 0 5.64 0H19a2 2 0 0 0 2-2zm-2-7v7H5V7h14z"/></svg>
                 </span>
                 Delivery
               </button>
@@ -174,7 +182,7 @@ const Menu: React.FC = () => {
                 aria-pressed={orderType === 'pickup'}
               >
                 <span className="mr-2">
-                  <svg className={`transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 ${orderType === 'pickup' ? 'text-white' : 'text-gray-400'} group-hover:text-amber-300`} style={{ willChange: 'transform' }} xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H6zm0 2h12v16H6V4zm6 2a2 2 0 0 1 2 2v2h-4V8a2 2 0 0 1 2-2zm-2 6h4v6h-4v-6z"/></svg>
+                  <svg className={`transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 ${orderType === 'pickup' ? 'text-white' : 'text-gray-400'} group-hover:text-amber-300`} xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H6zm0 2h12v16H6V4zm6 2a2 2 0 0 1 2 2v2h-4V8a2 2 0 0 1 2-2zm-2 6h4v6h-4v-6z"/></svg>
                 </span>
                 Pickup
               </button>
@@ -191,9 +199,10 @@ const Menu: React.FC = () => {
                 onClick={() => handleNavClick(section.category)}
                 className={`px-4 py-2 text-sm font-semibold rounded-full transition-colors duration-300 ${
                   activeCategory === section.category
-                    ? 'bg-primary text-white'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200'
+                    ? 'bg-primary text-white shadow-md'
+                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
                 }`}
+                aria-current={activeCategory === section.category ? 'page' : undefined}
               >
                 {section.category}
               </button>
@@ -273,7 +282,6 @@ const Menu: React.FC = () => {
               <svg 
                 xmlns="http://www.w3.org/2000/svg" 
                 className="mr-2 w-5 h-5 transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300 text-white"
-                style={{ willChange: 'transform' }}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -284,6 +292,7 @@ const Menu: React.FC = () => {
               <span className="no-underline">Contact Us</span>
             </span>
           </Link>
+          </div>
         </div>
       </div>
     </div>
