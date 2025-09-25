@@ -13,35 +13,35 @@ const menuItems = [
         name: 'Espresso',
         description: 'A rich and concentrated shot of our signature blend.',
         price: 3.50,
-        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80'
+        image: 'https://images.unsplash.com/photo-1593231362449-aed8e71f1c2b?q=80&w=764&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
       {
         id: 'americano',
         name: 'Americano',
         description: 'Espresso with hot water, creating a full-bodied cup of coffee.',
         price: 3.75,
-        image: 'https://images.unsplash.com/photo-1464983953574-0892a716854b?auto=format&fit=crop&w=400&q=80'
+        image: 'https://images.unsplash.com/photo-1676855218461-60f1ea499112?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
       {
         id: 'cappuccino',
         name: 'Cappuccino',
         description: 'A classic mix of espresso, steamed milk, and a thick layer of foam.',
         price: 4.50,
-        image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=400&q=80'
+        image: 'https://images.unsplash.com/photo-1724011415456-8a0d4d9e4381?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
       {
         id: 'latte',
         name: 'Latte',
         description: 'Smooth espresso with creamy, steamed milk, topped with a hint of foam.',
         price: 4.75,
-        image: 'https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=400&q=80'
+        image: 'https://images.unsplash.com/photo-1723627884504-a030ac32bc5d?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
       {
         id: 'mocha',
         name: 'Mocha',
         description: 'Espresso combined with rich chocolate and steamed milk, a perfect treat.',
         price: 5.00,
-        image: 'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=400&q=80'
+        image: 'https://images.unsplash.com/photo-1632845483489-139cf65b9d22?q=80&w=735&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
     ]
   },
@@ -53,21 +53,21 @@ const menuItems = [
         name: 'Earl Grey',
         description: 'Aromatic black tea with a distinctive bergamot flavor.',
         price: 3.50,
-        image: 'https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=crop&w=400&q=80'
+        image: 'https://images.unsplash.com/photo-1745451295118-c040ac1f5862?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
       {
         id: 'green-tea',
         name: 'Green Tea',
         description: 'Light and refreshing green tea, known for its clean finish.',
         price: 3.50,
-        image: 'https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=400&q=80'
+        image: 'https://images.unsplash.com/photo-1639241181542-b20bc1d0a1dc?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
       {
         id: 'chamomile',
         name: 'Chamomile',
         description: 'A soothing herbal tea with gentle floral and apple notes.',
         price: 3.50,
-        image: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=400&q=80'
+        image: 'https://images.unsplash.com/photo-1632639521806-cead484cc369?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
     ]
   },
@@ -79,7 +79,7 @@ const menuItems = [
         name: 'Croissant',
         description: 'A classic French pastry: light, buttery, and perfectly flaky.',
         price: 3.75,
-        image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80'
+        image: 'https://plus.unsplash.com/premium_photo-1692809723031-98c72b1871c7?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
       {
         id: 'blueberry-muffin',
@@ -93,7 +93,7 @@ const menuItems = [
         name: 'Cinnamon Roll',
         description: 'A warm, gooey roll swirled with cinnamon and topped with sweet cream cheese frosting.',
         price: 4.25,
-        image: 'https://images.unsplash.com/photo-1465101046530-73398c7f28ca?auto=format&fit=crop&w=400&q=80'
+        image: 'https://images.unsplash.com/photo-1645358157727-dab60d3b3c67?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D'
       },
     ]
   }

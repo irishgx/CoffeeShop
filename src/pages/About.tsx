@@ -33,22 +33,23 @@ const About: React.FC = () => {
         <div className="lg:grid lg:grid-cols-2 lg:gap-16 items-start">
           <div className="mb-8 lg:mb-0 px-4 sm:px-6 lg:px-0">
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 dark:text-white mb-4 sm:mb-6">
-              From a Passion Project to a Community Hub
+              From Passion to Craft
             </h2>
             <div className="prose dark:prose-invert text-gray-600 dark:text-gray-300 max-w-none">
               <p className="mb-4 text-base sm:text-lg">
-                What started as a small coffee cart in downtown Portland has grown into a beloved local institution.
-                Our founder, Sarah Johnson, began her journey with a simple mission: to serve exceptional coffee
-                in a warm, welcoming environment.
+              What began as a curiosity, roasting beans in a cast iron pan, has grown into a dedication to the
+              art of coffee. Driven by a love for the process and the joy of perfecting each cup, our founder set
+              out to create something unique: a mobile coffee bar built on quality, flexibility, and care.
               </p>
               <p className="mb-4 text-base sm:text-lg">
-                Over the years, we've stayed true to our roots while constantly innovating. We source our beans
-                directly from sustainable farms around the world, ensuring fair prices for farmers and exceptional
-                quality for our customers.
+              From the start, our focus has been small-batch roasting, thoughtful brewing, and simple drinks done
+              exceptionally well. We source beans with integrity, working to cut out the middleman wherever possible
+              and choosing farmers who share our commitment to sustainability and ethical practices.
               </p>
               <p className="text-base sm:text-lg">
-                Today, our team of passionate baristas continues Sarah's legacy, crafting each cup with care and
-                precision. We're proud to be part of the Portland community and look forward to serving you.
+              Today, our mission is clear: bring premium coffee experiences to the community, whether at local events,
+              offices, or anywhere people gather. Every cup we serve is crafted with intention — where premium beans
+              meet careful hands, for coffee worth savoring.
               </p>
             </div>
           </div>
@@ -96,19 +97,19 @@ const About: React.FC = () => {
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-6 px-4 sm:px-6 lg:px-8">
             {[
               {
-                title: 'Quality',
-                description: 'From bean to cup, we maintain the highest standards to ensure every drink is perfect.',
-                icon: '✨'
+                title: 'A World of Coffee',
+                description: 'From espresso to pour-over, we celebrate global brewing traditions with drinks crafted to showcase every bean’s unique character.',
+                icon: '🌍'
               },
               {
-                title: 'Sustainability',
-                description: 'We partner with eco-conscious suppliers and use compostable packaging to minimize our environmental impact.',
+                title: 'From Farm to Roast',
+                description: 'Our beans are thoughtfully sourced from responsible growers and roasted to highlight their natural character.',
                 icon: '🌱'
               },
               {
-                title: 'Community',
-                description: 'We believe in giving back to the community that supports us through local events and partnerships.',
-                icon: '🤝'
+                title: 'Mobile Café',
+                description: 'We bring the coffeehouse to local events, offices, and community spaces.',
+                icon: '🚚'
               }
             ].map((value, index) => (
               <div
@@ -144,24 +145,24 @@ const About: React.FC = () => {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 px-4 sm:px-6 lg:px-8">
           {[
             {
-              name: 'Sarah Johnson',
+              name: 'Jason Mullavey',
               role: 'Founder & Head Roaster',
-              img: 'https://images.unsplash.com/photo-1511367461989-f85a21fda167?auto=format&fit=facearea&w=256&h=256&facepad=2&q=80'
+              img: 'https://imagizer.imageshack.com/img924/541/K17C7a.jpg'
             },
             {
-              name: 'Marcus Chen',
+              name: 'Heather Mullavey',
+              role: 'Accountant',
+              img: 'https://imagizer.imageshack.com/img924/294/mFlM6t.jpg'
+            },
+            {
+              name: 'Josiah Wolfe',
               role: 'Head Barista',
-              img: 'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=facearea&w=256&h=256&facepad=2&q=80'
+              img: 'https://imagizer.imageshack.com/img922/585/diP3Qw.png'
             },
             {
-              name: 'Elena Rodriguez',
-              role: 'Pastry Chef',
-              img: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=facearea&w=256&h=256&facepad=2&q=80'
-            },
-            {
-              name: 'Jamal Williams',
-              role: 'Customer Experience',
-              img: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=facearea&w=256&h=256&facepad=2&q=80'
+              name: 'Patrick Mullavey',
+              role: 'Apprentice Roaster',
+              img: 'https://imagizer.imageshack.com/img922/8633/mextFO.png'
             }
           ].map((member, index) => (
             <div key={index} className="group text-center">

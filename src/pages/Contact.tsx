@@ -143,7 +143,7 @@ const Contact: React.FC = () => {
       <section
         className="relative h-96 md:h-[32rem] flex items-center justify-center w-full mb-16"
         style={{
-          backgroundImage: "url(https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=1200&q=80)",
+          backgroundImage: "url(https://images.unsplash.com/photo-1563906267088-b029e7101114?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D)",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
           backgroundSize: "cover",
