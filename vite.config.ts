@@ -14,11 +14,6 @@ export default defineConfig({
     modules: {
       localsConvention: 'camelCaseOnly',
     },
-    preprocessorOptions: {
-      scss: {
-        additionalData: `@import "@/styles/variables.scss";`,
-      },
-    },
   },
   build: {
     cssCodeSplit: true,

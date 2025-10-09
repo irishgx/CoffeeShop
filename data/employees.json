@@ -1,0 +1,29 @@
+[
+  {
+    "id": "e1",
+    "firstName": "Alice",
+    "lastName": "Nguyen",
+    "email": "alice@example.com",
+    "role": "manager",
+    "onDuty": true,
+    "color": "#3B82F6"
+  },
+  {
+    "id": "e2",
+    "firstName": "Ben",
+    "lastName": "Park",
+    "email": "ben@example.com",
+    "role": "barista",
+    "onDuty": true,
+    "color": "#10B981"
+  },
+  {
+    "id": "e3",
+    "firstName": "Cara",
+    "lastName": "Diaz",
+    "email": "cara@example.com",
+    "role": "casual",
+    "onDuty": false,
+    "color": "#8B5CF6"
+  }
+]

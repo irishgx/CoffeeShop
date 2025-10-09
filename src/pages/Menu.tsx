@@ -118,12 +118,13 @@ const Menu: React.FC = () => {
       { rootMargin: '-50% 0px -50% 0px', threshold: 0 } // Triggers when the section is in the middle of the viewport
     );
 
-    Object.values(sectionRefs.current).forEach((ref) => {
+    const refs = sectionRefs.current;
+    Object.values(refs).forEach((ref) => {
       if (ref) observer.observe(ref);
     });
 
     return () => {
-      Object.values(sectionRefs.current).forEach((ref) => {
+      Object.values(refs).forEach((ref) => {
         if (ref) observer.unobserve(ref);
       });
     };
@@ -139,7 +140,7 @@ const Menu: React.FC = () => {
   };
 
   return (
-    <div className="bg-white dark:bg-gray-900">
+    <div className="bg-background">
       {/* Hero Section */}
       <PageHero
         imageUrl="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?q=80&w=1374&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
@@ -162,27 +163,27 @@ const Menu: React.FC = () => {
         <div className="mb-12 flex flex-col items-center">
           <div className="w-full max-w-md">
             <div
-              className="flex w-full rounded-full bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 overflow-hidden shadow-sm p-1"
+              className="flex w-full rounded-full bg-muted overflow-hidden shadow-sm p-1"
               role="group"
               aria-label="Order type toggle"
             >
               <button
-                className={`flex-1 flex items-center justify-center py-2.5 px-4 text-sm font-semibold rounded-full transition-all duration-300 focus:outline-none focus:z-10 group ${orderType === 'delivery' ? 'bg-primary text-white shadow-md' : 'bg-transparent text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                className={`flex-1 flex items-center justify-center py-2.5 px-4 text-sm font-semibold rounded-full transition-all duration-300 focus:outline-none focus:z-10 group ${orderType === 'delivery' ? 'bg-primary text-primary-foreground shadow-md' : 'bg-transparent text-muted-foreground hover:bg-background/60'}`}
                 onClick={() => setOrderType('delivery')}
                 aria-pressed={orderType === 'delivery'}
               >
                 <span className="mr-2">
-                  <svg className={`transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 ${orderType === 'delivery' ? 'text-white' : 'text-gray-400'} group-hover:text-amber-300`} xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M3 13v-2h2v2H3zm16-2v2h2v-2h-2zm-1.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-10 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm13.5-3V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1.18a3 3 0 0 0 5.64 0h2.36a3 3 0 0 0 5.64 0H19a2 2 0 0 0 2-2zm-2-7v7H5V7h14z"/></svg>
+                  <svg className={`transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 ${orderType === 'delivery' ? 'text-primary-foreground' : 'text-muted-foreground'} group-hover:text-amber-300`} xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M3 13v-2h2v2H3zm16-2v2h2v-2h-2zm-1.5 6a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm-10 0a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zm13.5-3V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h1.18a3 3 0 0 0 5.64 0h2.36a3 3 0 0 0 5.64 0H19a2 2 0 0 0 2-2zm-2-7v7H5V7h14z"/></svg>
                 </span>
                 Delivery
               </button>
               <button
-                className={`flex-1 flex items-center justify-center py-2.5 px-4 text-sm font-semibold rounded-full transition-all duration-300 focus:outline-none focus:z-10 group ${orderType === 'pickup' ? 'bg-primary text-white shadow-md' : 'bg-transparent text-gray-700 dark:text-gray-200 hover:bg-gray-200 dark:hover:bg-gray-700'}`}
+                className={`flex-1 flex items-center justify-center py-2.5 px-4 text-sm font-semibold rounded-full transition-all duration-300 focus:outline-none focus:z-10 group ${orderType === 'pickup' ? 'bg-primary text-primary-foreground shadow-md' : 'bg-transparent text-muted-foreground hover:bg-background/60'}`}
                 onClick={() => setOrderType('pickup')}
                 aria-pressed={orderType === 'pickup'}
               >
                 <span className="mr-2">
-                  <svg className={`transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 ${orderType === 'pickup' ? 'text-white' : 'text-gray-400'} group-hover:text-amber-300`} xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H6zm0 2h12v16H6V4zm6 2a2 2 0 0 1 2 2v2h-4V8a2 2 0 0 1 2-2zm-2 6h4v6h-4v-6z"/></svg>
+                  <svg className={`transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 ${orderType === 'pickup' ? 'text-primary-foreground' : 'text-muted-foreground'} group-hover:text-amber-300`} xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M6 2a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H6zm0 2h12v16H6V4zm6 2a2 2 0 0 1 2 2v2h-4V8a2 2 0 0 1 2-2zm-2 6h4v6h-4v-6z"/></svg>
                 </span>
                 Pickup
               </button>
@@ -191,7 +192,7 @@ const Menu: React.FC = () => {
         </div>
 
         {/* Sticky Category Nav for Mobile */}
-        <div className="sticky top-16 z-20 md:hidden bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm py-2 -mx-4 px-4 mb-8 border-b border-gray-200 dark:border-gray-700">
+        <div className="sticky top-16 z-20 md:hidden bg-background/80 backdrop-blur-sm py-2 -mx-4 px-4 mb-8 border-b border-border">
           <nav className="flex space-x-4 overflow-x-auto whitespace-nowrap">
             {menuItems.map((section) => (
               <button
@@ -199,8 +200,8 @@ const Menu: React.FC = () => {
                 onClick={() => handleNavClick(section.category)}
                 className={`px-4 py-2 text-sm font-semibold rounded-full transition-colors duration-300 ${
                   activeCategory === section.category
-                    ? 'bg-primary text-white shadow-md'
-                    : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800'
+                    ? 'bg-primary text-primary-foreground shadow-md'
+                    : 'text-muted-foreground hover:bg-muted'
                 }`}
                 aria-current={activeCategory === section.category ? 'page' : undefined}
               >
@@ -221,13 +222,13 @@ const Menu: React.FC = () => {
               }}
               className="space-y-6 scroll-mt-24"
             >
-              <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white border-b border-gray-200 dark:border-gray-700 pb-3 sm:pb-4">
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground border-b border-border pb-3 sm:pb-4">
                 {section.category}
               </h2>
               <div className="grid grid-cols-1 gap-4 sm:gap-6 md:grid-cols-2 lg:grid-cols-3 md:gap-8">
                 {section.items.map((item) => (
                   // Mobile: List View | Desktop: Card View
-                  <div key={item.id} className="group bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden flex md:flex-col h-full">
+                  <div key={item.id} className="group bg-card rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden flex md:flex-col h-full">
                     {/* Image Container */}
                     <div className="w-28 h-28 md:w-full md:h-64 flex-shrink-0 overflow-hidden">
                       <img
@@ -242,12 +243,12 @@ const Menu: React.FC = () => {
                     <div className="p-4 flex-1 flex flex-col justify-between">
                       <div>
                         <div className="flex justify-between items-start mb-1">
-                          <h3 className="text-base md:text-xl font-semibold text-gray-900 dark:text-white line-clamp-1">{item.name}</h3>
+                          <h3 className="text-base md:text-xl font-semibold text-card-foreground line-clamp-1">{item.name}</h3>
                           <p className="text-base md:text-xl font-bold text-amber-600 dark:text-amber-400 whitespace-nowrap ml-2">
                             ${item.price.toFixed(2)}
                           </p>
                         </div>
-                        <p className="text-sm text-gray-600 dark:text-gray-300 flex-1 line-clamp-2 md:line-clamp-3">{item.description}</p>
+                        <p className="text-sm text-muted-foreground flex-1 line-clamp-2 md:line-clamp-3">{item.description}</p>
                       </div>
                       <div className="mt-3">
                         <AddToCartButton
@@ -266,11 +267,11 @@ const Menu: React.FC = () => {
         </div>
 
         {/* Dietary Needs Section */}
-        <div className="mt-16 bg-amber-50 dark:bg-amber-900/20 rounded-xl p-8 text-center">
-          <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4">
+        <div className="mt-16 bg-muted rounded-xl p-8 text-center">
+          <h3 className="text-2xl font-bold text-foreground mb-4">
             Have special dietary needs?
           </h3>
-          <p className="text-gray-600 dark:text-amber-100 mb-6 max-w-2xl mx-auto">
+          <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
             We offer a variety of plant-based milk alternatives and can accommodate most dietary restrictions. Just ask your barista!
           </p>
           <Link
@@ -281,7 +282,7 @@ const Menu: React.FC = () => {
             <span className="flex items-center">
               <svg 
                 xmlns="http://www.w3.org/2000/svg" 
-                className="mr-2 w-5 h-5 transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300 text-white"
+                className="mr-2 w-5 h-5 transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300 text-primary-foreground"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"

@@ -1,0 +1,538 @@
+// src/pages/OwnerDashboard.tsx
+import React, { useMemo, useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+import { Calendar, DollarSign, Users, Coffee, BarChart3, Database, Receipt } from 'lucide-react';
+import EventManagement from '../components/EventManagement';
+import ManageEmployees from '../components/ManageEmployees';
+import { EmployeeSchedule } from '../components/schedule/EmployeeSchedule';
+import { DataManagement } from '../components/DataManagement';
+import InventoryManagement from '../components/InventoryManagement';
+import SalesManagement from '../components/SalesManagement';
+import { employeeStorage } from '../utils/jsonStorage';
+import { eventsStorage } from '../utils/eventsStorage';
+import { shiftStorage, getStaffOnDutyCount, getAvailableStaffCount, type Shift } from '../utils/shiftStorage';
+import { inventoryStorage, getLowStockCount, type InventoryItem } from '../utils/inventoryStorage';
+import { salesStorage, type Sale } from '../utils/salesStorage';
+
+type Employee = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+  role: 'owner' | 'manager' | 'barista' | 'casual';
+  onDuty: boolean;
+  color: string;
+};
+
+type CoffeeEvent = {
+  id: string;
+  title: string;
+  start: string;
+  end: string;
+  description?: string;
+};
+
+type Metric = {
+  name: string;
+  value: string;
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
+  change?: string;
+  changeType?: 'increase' | 'decrease' | 'neutral';
+};
+
+type EventRow = {
+  id: number | string;
+  name: string;
+  // use ISO date strings so they can be reliably parsed & formatted
+  dateISO: string;
+  time?: string; // optional fallback
+  status: 'Upcoming' | 'Completed' | 'Cancelled' | string;
+  guests: number;
+};
+
+
+const formatDate = (iso: string) => {
+  try {
+    const dt = new Date(iso);
+    // Format like "Nov 15, 2023" — user locale aware
+    return new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' }).format(dt);
+  } catch {
+    return iso;
+  }
+};
+
+const formatTime = (iso: string) => {
+  try {
+    const dt = new Date(iso);
+    return new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: 'numeric' }).format(dt);
+  } catch {
+    return '';
+  }
+};
+
+const OwnerDashboard: React.FC = () => {
+  const { state } = useAuth();
+  const [activeTab, setActiveTab] = useState<'overview' | 'events' | 'employees' | 'shifts' | 'inventory' | 'sales' | 'data'>('overview');
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [events, setEvents] = useState<CoffeeEvent[]>([]);
+  const [shifts, setShifts] = useState<Shift[]>([]);
+  const [inventory, setInventory] = useState<InventoryItem[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
+
+  // Load employees for the shifts tab
+  useEffect(() => {
+    const loadEmployees = () => {
+      try {
+        const allEmployees = employeeStorage.load();
+        setEmployees(allEmployees);
+      } catch (error) {
+        console.error('Failed to load employees:', error);
+      }
+    };
+
+    loadEmployees();
+  }, []);
+
+  // Load events for the recent events section
+  useEffect(() => {
+    const loadEvents = () => {
+      try {
+        const allEvents = eventsStorage.load();
+        setEvents(allEvents);
+      } catch (error) {
+        console.error('Failed to load events:', error);
+      }
+    };
+
+    loadEvents();
+  }, []);
+
+  // Load shifts for staff on duty calculation
+  useEffect(() => {
+    const loadShifts = () => {
+      try {
+        const allShifts = shiftStorage.load();
+        setShifts(allShifts);
+      } catch (error) {
+        console.error('Failed to load shifts:', error);
+      }
+    };
+
+    loadShifts();
+  }, []);
+
+  // Load inventory for low stock calculation
+  useEffect(() => {
+    const loadInventory = () => {
+      try {
+        const allInventory = inventoryStorage.load();
+        setInventory(allInventory);
+      } catch (error) {
+        console.error('Failed to load inventory:', error);
+      }
+    };
+
+    loadInventory();
+  }, []);
+
+  // Load sales for revenue calculation
+  useEffect(() => {
+    const loadSales = () => {
+      try {
+        const allSales = salesStorage.load();
+        setSales(allSales);
+      } catch (error) {
+        console.error('Failed to load sales:', error);
+      }
+    };
+
+    loadSales();
+  }, []);
+
+  // Calculate real metrics from actual data
+  const metrics: Metric[] = useMemo(() => {
+    // Calculate active events (upcoming events)
+    const activeEventsCount = events.filter(event => new Date(event.start) > new Date()).length;
+    const totalEventsCount = events.length;
+    const eventsChange = totalEventsCount > 0 ? `+${activeEventsCount}` : '0';
+    
+    // Calculate staff metrics using real shift data
+    const totalEmployees = employees.length;
+    const staffOnDuty = getStaffOnDutyCount(shifts);
+    const availableStaff = getAvailableStaffCount(totalEmployees, shifts);
+    const staffChange = availableStaff > 0 ? `${availableStaff} available` : 'All staff busy';
+    
+    // Calculate revenue from real sales data
+    const todayRevenue = salesStorage.getTodaysRevenue();
+    const revenueChangeData = salesStorage.getRevenueChange();
+    const todayRevenueFormatted = `$${todayRevenue.toFixed(0)}`;
+    const revenueChange = revenueChangeData.percentage >= 0 
+      ? `+${revenueChangeData.percentage.toFixed(0)}%` 
+      : `${revenueChangeData.percentage.toFixed(0)}%`;
+    
+    // Calculate low stock items from real inventory data
+    const lowStockItems = getLowStockCount(inventory);
+    const inventoryChange = lowStockItems > 0 ? 'Check inventory' : 'All stocked';
+    
+    return [
+      { name: "Today's Revenue", value: todayRevenueFormatted, icon: DollarSign, change: revenueChange, changeType: revenueChangeData.percentage >= 0 ? 'increase' : 'decrease' },
+      { name: 'Active Events', value: activeEventsCount.toString(), icon: Calendar, change: eventsChange, changeType: 'increase' },
+      { name: 'Staff On Duty', value: `${staffOnDuty}/${totalEmployees}`, icon: Users, change: staffChange, changeType: 'neutral' },
+      { name: 'Low Stock Items', value: lowStockItems.toString(), icon: Coffee, change: inventoryChange, changeType: 'decrease' },
+    ];
+  }, [events, employees, shifts, inventory, sales]);
+
+  const recentEvents: EventRow[] = useMemo(() => {
+    return events
+      .map(event => ({
+        id: event.id,
+        name: event.title,
+        dateISO: event.start,
+        status: new Date(event.start) > new Date() ? 'Upcoming' : 'Completed',
+        guests: 0, // Events don't have guest count in current schema
+      }))
+      .sort((a, b) => new Date(b.dateISO).getTime() - new Date(a.dateISO).getTime())
+      .slice(0, 5); // Show only the 5 most recent events
+  }, [events]);
+
+
+  // Example: friendly fallback for username display
+  const username = state?.user?.username ?? state?.user?.email ?? 'Owner';
+
+  return (
+    <div className="min-h-screen bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-foreground">Dashboard</h1>
+          <p className="mt-1 text-muted-foreground">
+            Welcome back, <span className="font-medium text-card-foreground">{username}</span>. Here's what's happening with your business today.
+          </p>
+        </div>
+
+        {/* Tab Navigation */}
+        <div className="mb-8">
+          <div className="border-b border-border">
+            <nav className="-mb-px flex space-x-8 overflow-x-auto">
+              <button
+                onClick={() => setActiveTab('overview')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                  activeTab === 'overview'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4" />
+                  Dashboard
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('events')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                  activeTab === 'events'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  Event Management
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('employees')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                  activeTab === 'employees'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Staff Management
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('shifts')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                  activeTab === 'shifts'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Calendar className="h-4 w-4" />
+                  Schedule Management
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('inventory')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                  activeTab === 'inventory'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Coffee className="h-4 w-4" />
+                  Stock Management
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('sales')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                  activeTab === 'sales'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Receipt className="h-4 w-4" />
+                  Sales & Revenue
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('data')}
+                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                  activeTab === 'data'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <Database className="h-4 w-4" />
+                  Data & Backup
+                </div>
+              </button>
+            </nav>
+          </div>
+        </div>
+
+        {/* Overview Tab Content */}
+        {activeTab === 'overview' && (
+          <>
+            {/* Metrics Grid */}
+            <div className="grid grid-cols-1 gap-5 mt-6 sm:grid-cols-2 lg:grid-cols-4" aria-hidden={!!state?.isLoading}>
+              {metrics.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.name} className="bg-card overflow-hidden shadow-md rounded-lg" role="region" aria-label={item.name}>
+                    <div className="p-5">
+                      <div className="flex items-center">
+                        <div className="flex-shrink-0">
+                          <Icon className="h-6 w-6 text-muted-foreground" aria-hidden={true} />
+                        </div>
+                        <div className="ml-5 w-0 flex-1">
+                          <dl>
+                            <dt className="text-sm font-medium text-muted-foreground truncate">
+                              {item.name}
+                            </dt>
+                            <dd className="flex items-baseline">
+                              <div className="text-2xl font-semibold text-card-foreground">
+                                {item.value}
+                              </div>
+                              <div
+                                className={`ml-2 flex items-baseline text-sm font-semibold ${
+                                  item.changeType === 'increase'
+                                    ? 'text-green-500'
+                                    : item.changeType === 'decrease'
+                                    ? 'text-red-500'
+                                    : 'text-muted-foreground'
+                                }`}
+                                aria-hidden={item.changeType === 'neutral'}
+                              >
+                                {item.change}
+                              </div>
+                            </dd>
+                          </dl>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
+              {/* Recent Events */}
+              <div className="lg:col-span-2" aria-live="polite">
+                <div className="bg-card shadow-md overflow-hidden sm:rounded-lg">
+                  <div className="px-4 py-5 sm:px-6 border-b border-border">
+                    <h3 className="text-lg leading-6 font-medium text-card-foreground">
+                      Recent Events
+                    </h3>
+                    <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+                      Upcoming and past events at your coffee shop.
+                    </p>
+                  </div>
+
+                  {/* Table */}
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y border-border" role="table" aria-label="Recent events table">
+                      <thead className="bg-muted">
+                        <tr>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Event</th>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Date &amp; Time</th>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Guests</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-card divide-y border-border">
+                        {recentEvents.map((event) => {
+                          const isUpcoming = event.status === 'Upcoming';
+                          const formattedDate = formatDate(event.dateISO);
+                          const formattedTime = formatTime(event.dateISO) || event.time;
+                          return (
+                            <tr key={event.id} className="hover:bg-muted">
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="text-sm font-medium text-card-foreground">{event.name}</div>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <div className="text-sm text-card-foreground">{formattedDate}</div>
+                                {formattedTime && <div className="text-sm text-muted-foreground">{formattedTime}</div>}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap">
+                                <span
+                                  className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                                    isUpcoming ? 'bg-blue-500/10 text-blue-500' : 'bg-green-500/10 text-green-500'
+                                  }`}
+                                  aria-label={`Status: ${event.status}`}
+                                >
+                                  {event.status}
+                                </span>
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-card-foreground">{event.guests} {event.guests === 1 ? 'guest' : 'guests'}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  <div className="bg-muted px-4 py-3 sm:px-6 text-right">
+                    <Link
+                      to="/events"
+                      className="group inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 shadow-md"
+                    >
+                      <Calendar className="h-5 w-5 mr-2 text-primary-foreground transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:translate-y-[-1px] group-hover:text-amber-300" />
+                      <span>View All Events</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* Recent Activity */}
+              <div className="lg:col-span-1">
+                <div className="bg-card shadow-md overflow-hidden sm:rounded-lg" role="region" aria-label="Recent activity">
+                  <div className="px-4 py-5 sm:px-6 border-b border-border">
+                    <h3 className="text-lg leading-6 font-medium text-card-foreground">Recent Activity</h3>
+                  </div>
+                  <div className="px-4 py-5 sm:p-6">
+                    <div className="flow-root">
+                      <ul className="-mb-8" role="list">
+                        {[
+                          { id: 1, type: 'sale', content: 'New sale: $24.95', time: '2h ago' },
+                          { id: 2, type: 'event', content: 'New event booked: Team Workshop', time: '1d ago' },
+                          { id: 3, type: 'inventory', content: 'Low stock alert: Oat Milk', time: '2d ago' },
+                        ].map((activity, idx) => (
+                          <li key={activity.id}>
+                            <div className="relative pb-8">
+                              {idx !== 2 ? <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-border" aria-hidden="true" /> : null}
+                              <div className="relative flex space-x-3">
+                                <div>
+                                  <span
+                                    className={`h-8 w-8 rounded-full flex items-center justify-center ring-8 ring-card ${
+                                      activity.type === 'sale' ? 'bg-green-500' : activity.type === 'event' ? 'bg-blue-500' : 'bg-yellow-500'
+                                    }`}
+                                    aria-hidden="true"
+                                  >
+                                    {activity.type === 'sale' ? (
+                                      <DollarSign className="h-5 w-5 text-white" />
+                                    ) : activity.type === 'event' ? (
+                                      <Calendar className="h-5 w-5 text-white" />
+                                    ) : (
+                                      <Coffee className="h-5 w-5 text-white" />
+                                    )}
+                                  </span>
+                                </div>
+                                <div className="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                  <div>
+                                    <p className="text-sm text-card-foreground">{activity.content}</p>
+                                  </div>
+                                  <div className="text-right text-sm whitespace-nowrap text-muted-foreground">
+                                    <time dateTime={new Date().toISOString()}>{activity.time}</time>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Inline suggestions: show placeholder loading if state.isLoading */}
+            {state?.isLoading && (
+              <div role="status" className="mt-6 flex items-center space-x-2 text-sm text-muted-foreground">
+                <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" strokeOpacity="0.2" />
+                  <path d="M22 12a10 10 0 00-10-10" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                </svg>
+                <span>Refreshing dashboard…</span>
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Event Management Tab */}
+        {activeTab === 'events' && (
+          <EventManagement />
+        )}
+
+        {/* Employees Management Tab */}
+        {activeTab === 'employees' && (
+          <ManageEmployees />
+        )}
+
+        {/* Shifts Management Tab */}
+        {activeTab === 'shifts' && (
+          <div className="space-y-6">
+            <div className="bg-card p-6 rounded-lg shadow-md">
+              <h2 className="text-xl font-semibold text-card-foreground mb-4">Employee Shifts</h2>
+              <p className="text-muted-foreground mb-6">Manage employee schedules and shifts</p>
+              <EmployeeSchedule employees={employees} />
+            </div>
+          </div>
+        )}
+
+        {/* Inventory Management Tab */}
+        {activeTab === 'inventory' && (
+          <div className="space-y-6">
+            <InventoryManagement />
+          </div>
+        )}
+
+        {/* Sales Management Tab */}
+        {activeTab === 'sales' && (
+          <div className="space-y-6">
+            <SalesManagement />
+          </div>
+        )}
+
+        {/* Data Management Tab */}
+        {activeTab === 'data' && (
+          <div className="space-y-6">
+            <DataManagement />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default OwnerDashboard;

@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useReducer } from 'react';
+import React, { useReducer } from 'react';
 import type { ReactNode } from 'react';
+import { CartContext } from './cart-context';
 
 type CartItem = {
   id: string;
@@ -9,28 +10,21 @@ type CartItem = {
   image?: string;
 };
 
-type CartState = {
+export type CartState = {
   items: CartItem[];
   isOpen: boolean;
 };
 
-type CartAction =
+export type CartAction =
   | { type: 'ADD_ITEM'; payload: Omit<CartItem, 'quantity'> }
   | { type: 'REMOVE_ITEM'; payload: string }
   | { type: 'UPDATE_QUANTITY'; payload: { id: string; quantity: number } }
   | { type: 'TOGGLE_CART' }
   | { type: 'CLEAR_CART' };
 
-const CartContext = createContext<{
-  state: CartState;
-  dispatch: React.Dispatch<CartAction>;
-  itemCount: number;
-  cartTotal: number;
-} | undefined>(undefined);
-
 const cartReducer = (state: CartState, action: CartAction): CartState => {
   switch (action.type) {
-    case 'ADD_ITEM':
+    case 'ADD_ITEM': {
       const existingItem = state.items.find(item => item.id === action.payload.id);
       
       if (existingItem) {
@@ -48,7 +42,7 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
         ...state,
         items: [...state.items, { ...action.payload, quantity: 1 }],
       };
-      
+    }
     case 'REMOVE_ITEM':
       return {
         ...state,
@@ -97,12 +91,4 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       {children}
     </CartContext.Provider>
   );
-};
-
-export const useCart = () => {
-  const context = useContext(CartContext);
-  if (context === undefined) {
-    throw new Error('useCart must be used within a CartProvider');
-  }
-  return context;
 };

@@ -24,7 +24,7 @@ const Home: React.FC = () => {
 
   useEffect(() => {
     setMapCoords(getMapCoords(todaySchedule.address));
-  }, [todaySchedule.address]);
+  }, []);
 
   const [mapUrl, setMapUrl] = useState<string>(`https://maps.google.com/maps?q=${mapCoords.lat},${mapCoords.lng}&z=15&output=embed`);
 
@@ -48,7 +48,7 @@ const Home: React.FC = () => {
       <VisitUsSection paddingY="md" onViewOnMap={handleViewOnMap} />
 
       {/* Map Section */}
-      <section id="map" ref={mapRef} className="w-full bg-gray-100 dark:bg-gray-800 py-12">
+      <section id="map" ref={mapRef} className="w-full bg-background py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
             <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Our Location</h2>
@@ -72,11 +72,11 @@ const Home: React.FC = () => {
       </section>
 
       {/* Our Specialties Section */}
-      <section className="pt-12 pb-16 bg-white dark:bg-gray-900">
+      <section className="pt-12 pb-16 bg-muted">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Our Specialties</h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+            <h2 className="text-3xl font-bold text-foreground mb-4">Our Specialties</h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Where premium beans meet careful hands — for coffee worth savoring.
             </p>
           </div>
@@ -86,16 +86,16 @@ const Home: React.FC = () => {
               { title: 'Signature Drinks', description: 'One-of-a-kind flavors, made with craft and creativity.', image: 'https://plus.unsplash.com/premium_photo-1661963739431-51ebfe9bb226?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D', link: '/menu#blends', rating: '4.8/5 (95+ reviews)' },
               { title: 'Mobile Coffee Bar Experience', description: 'Your mobile café - roasted beans, crafted drinks, and coffeehouse energy on the go.', image: 'https://media.istockphoto.com/id/1147803687/photo/coffee-equipments-with-various-sizes-of-drip-coffee-cups-drip-paper-and-espresso-machine-on.jpg?s=1024x1024&w=is&k=20&c=cgZn2k_IFPBpx-tED1GYOGAl0cAQqvVzG5MaRSKx8eU=', link: '/shop', rating: '4.7/5 (85+ reviews)' },
             ].map((item, index) => (
-              <div key={index} className="group bg-white dark:bg-gray-800 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
+              <div key={index} className="group bg-card rounded-xl shadow-custom-lg dark:shadow-2xl transition-all duration-300 overflow-hidden ring-1 ring-white/10 hover:shadow-xl dark:hover:shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] hover:ring-white/20">
                 <div className="h-48 overflow-hidden">
                   <img src={item.image} alt={item.title} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 </div>
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-2">
-                    <h3 className="text-xl font-semibold text-gray-900 dark:text-white">{item.title}</h3>
+                    <h3 className="text-xl font-semibold text-card-foreground">{item.title}</h3>
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">{item.rating}</span>
                   </div>
-                  <p className="text-gray-600 dark:text-gray-300 mb-4">{item.description}</p>
+                  <p className="text-muted-foreground mb-4">{item.description}</p>
                 </div>
               </div>
             ))}
@@ -104,19 +104,20 @@ const Home: React.FC = () => {
       </section>
 
       {/* About Us Preview */}
-      <section className="py-16 bg-gray-50 dark:bg-gray-800">
+      <section className="py-16 bg-background">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="lg:grid lg:grid-cols-2 lg:gap-12 items-center">
             <div className="mb-10 lg:mb-0">
               <img src="https://images.unsplash.com/photo-1459755486867-b55449bb39ff?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Our Coffee Shop Interior" className="rounded-lg shadow-xl w-full h-auto" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-6">Our Story</h2>
-              <p className="text-gray-600 dark:text-gray-300 mb-6">Born from a love of roasting coffee just for fun, our journey began with small batches crafted in simple pans. That passion has grown into a mobile coffee bar dedicated to serving thoughtfully sourced beans and carefully prepared drinks wherever our community gathers.</p>
-              <p className="text-gray-600 dark:text-gray-300 mb-8">We focus on sustainability and ethical sourcing, building direct relationships to ensure every cup reflects both quality and integrity. From bean to cup, our mission is simple: premium coffee, crafted with care.</p>
+              <h2 className="text-3xl font-bold text-foreground mb-6">Our Story</h2>
+              <p className="text-muted-foreground mb-6">Born from a love of roasting coffee just for fun, our journey began with small batches crafted in simple pans. That passion has grown into a mobile coffee bar dedicated to serving thoughtfully sourced beans and carefully prepared drinks wherever our community gathers.</p>
+              <p className="text-muted-foreground mb-8">We focus on sustainability and ethical sourcing, building direct relationships to ensure every cup reflects both quality and integrity. From bean to cup, our mission is simple: premium coffee, crafted with care.</p>
               <Link to="/about" className="group inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300 no-underline" style={{ textDecoration: 'none' }}>
                 <span className="flex items-center">
-                  <BookOpen className="mr-2 w-5 h-5 text-white transform-gpu transition-transform transition-colors duration-400 ease-out group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" />
+                  <BookOpen className="mr-2 w-5 h-5 text-primary-foreground transition-transform duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" style={{ willChange: 'transform' }}
+                />
                   <span className="no-underline">Learn Our Story</span>
                 </span>
               </Link>
@@ -126,11 +127,11 @@ const Home: React.FC = () => {
       </section>
 
       {/* Popular Menu Items */}
-      <section className="pt-12 pb-16 bg-white dark:bg-gray-900">
+      <section className="pt-12 pb-16 bg-muted">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Customer Favorites</h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">Discover our most loved drinks and treats</p>
+            <h2 className="text-3xl font-bold text-foreground mb-4">Customer Favorites</h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">Discover our most loved drinks and treats</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {[
@@ -139,16 +140,16 @@ const Home: React.FC = () => {
               { name: 'Avocado Toast', description: 'Sourdough bread with smashed avocado, cherry tomatoes, and feta', price: '$8.99', image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80' },
               { name: 'Chocolate Croissant', description: 'Buttery, flaky croissant with rich chocolate filling', price: '$3.49', image: 'https://images.unsplash.com/photo-1612201142855-7873bc1461b4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80' },
             ].map((item, index) => (
-              <div key={index} className="group bg-white dark:bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 overflow-hidden border border-gray-100 dark:border-gray-700">
+              <div key={index} className="group bg-card rounded-lg shadow-custom-lg dark:shadow-2xl transition-shadow duration-300 overflow-hidden ring-1 ring-white/10 hover:shadow-xl dark:hover:shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] hover:ring-white/20">
                 <div className="h-40 overflow-hidden">
                   <img src={item.image} alt={item.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 </div>
                 <div className="p-4">
                   <div className="flex justify-between items-start">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white">{item.name}</h3>
+                    <h3 className="text-lg font-semibold text-card-foreground">{item.name}</h3>
                     <span className="text-amber-600 dark:text-amber-400 font-medium">{item.price}</span>
                   </div>
-                  <p className="text-gray-600 dark:text-gray-300 text-sm mt-1">{item.description}</p>
+                  <p className="text-muted-foreground text-sm mt-1">{item.description}</p>
                 </div>
               </div>
             ))}
@@ -156,7 +157,8 @@ const Home: React.FC = () => {
           <div className="mt-12 text-center">
             <Link to="/menu" className="group inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300 no-underline" style={{ textDecoration: 'none' }}>
               <span className="flex items-center">
-                <Utensils className="mr-2 w-5 h-5 text-white transform-gpu transition-transform transition-colors duration-400 ease-out group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" />
+                <Utensils className="mr-2 w-5 h-5 text-primary-foreground transition-transform duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" style={{ willChange: 'transform' }}
+                />
                 <span className="no-underline">View Full Menu</span>
               </span>
             </Link>
@@ -165,28 +167,29 @@ const Home: React.FC = () => {
       </section>
 
       {/* Newsletter Signup */}
-      <section className="py-16 bg-amber-50 dark:bg-amber-900/20">
+      <section className="py-16 bg-background">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Stay Updated</h2>
-          <p className="text-lg text-gray-600 dark:text-amber-100 mb-8">Subscribe to our newsletter for the latest updates, special offers, and events</p>
+          <h2 className="text-3xl font-bold text-foreground mb-4">Stay Updated</h2>
+          <p className="text-lg text-muted-foreground mb-8">Subscribe to our newsletter for the latest updates, special offers, and events</p>
           <form className="max-w-md mx-auto">
             <div className="flex flex-col sm:flex-row gap-3">
-              <input type="email" placeholder="Enter your email" className="flex-1 px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-amber-500 focus:border-transparent dark:bg-gray-800 dark:text-white" required />
+              <input type="email" placeholder="Enter your email" className="flex-1 px-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-amber-500 focus:border-transparent" required />
               <button type="submit" className="group inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300">
                 <span className="flex items-center">
-                  <Mail className="mr-2 w-5 h-5 text-white transform-gpu transition-transform transition-colors duration-400 ease-out group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" />
+                  <Mail className="mr-2 w-5 h-5 text-primary-foreground transition-transform duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" style={{ willChange: 'transform' }}
+                  />
                   <span>Subscribe</span>
                 </span>
               </button>
             </div>
-            <p className="mt-3 text-sm text-gray-500 dark:text-amber-100/70">We respect your privacy. Unsubscribe at any time.</p>
+            <p className="mt-3 text-sm text-muted-foreground">We respect your privacy. Unsubscribe at any time.</p>
           </form>
         </div>
       </section>
 
       {/* --- Sticky Bottom Action Bar for Mobile --- */}
       {/* This bar is hidden on medium screens and up (md:hidden) */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 p-3 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm border-t border-gray-200 dark:border-gray-700 md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 p-3 bg-background/80 backdrop-blur-sm border-t md:hidden">
         <div className="flex justify-around items-center gap-3">
           
           {/* Order Now Button */}
@@ -206,7 +209,7 @@ const Home: React.FC = () => {
           {/* Events Button */}
           <Link
             to="/events"
-            className="group flex-1 inline-flex items-center justify-center px-4 py-3 text-base font-bold text-primary dark:text-amber-300 bg-white dark:bg-gray-700 rounded-lg ring-1 ring-inset ring-gray-300 dark:ring-gray-600 hover:bg-gray-100 dark:hover:bg-gray-600 transition-all"
+            className="group flex-1 inline-flex items-center justify-center px-4 py-3 text-base font-bold text-primary dark:text-amber-300 bg-card rounded-lg ring-1 ring-inset ring-border hover:bg-muted transition-all"
           >
             <span className="flex items-center">
               <BookOpen 
@@ -222,7 +225,7 @@ const Home: React.FC = () => {
             href={`https://maps.google.com/maps?q=${mapCoords.lat},${mapCoords.lng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-3 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-200 rounded-full shadow-md hover:bg-gray-300 dark:hover:bg-gray-600"
+            className="p-3 bg-muted text-muted-foreground rounded-full shadow-md hover:bg-border"
             aria-label="Get Directions"
           >
             <MapPin className="h-6 w-6" />

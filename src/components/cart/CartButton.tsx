@@ -1,6 +1,6 @@
 import React from 'react';
 import { ShoppingCart } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
+import { useCart } from '../../hooks/useCart';
 
 const CartButton: React.FC = () => {
   const { dispatch, itemCount } = useCart();
@@ -10,13 +10,14 @@ const CartButton: React.FC = () => {
       <button
         type="button"
         onClick={() => dispatch({ type: 'TOGGLE_CART' })}
-        className="flex items-center gap-2 px-3 py-2 text-gray-700 hover:text-primary-600 dark:text-gray-200 dark:hover:text-primary-400 transition-colors duration-200 hover:bg-primary/10 dark:hover:bg-primary/10 rounded-lg"
+        className="group flex items-center gap-2 px-3 py-2 text-gray-700 hover:text-primary-600 dark:text-gray-200 dark:hover:text-primary-400 transition-colors duration-200 hover:bg-primary/10 dark:hover:bg-primary/10 rounded-lg"
         aria-label={`${itemCount} items in cart, view cart`}
       >
         <div className="relative">
           <ShoppingCart
-            className="h-5 w-5"
+            className="h-5 w-5 text-gray-900 dark:text-gray-200 transition-all duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110"
             aria-hidden="true"
+            style={{ willChange: 'transform' }}
           />
           {itemCount > 0 && (
             <span 

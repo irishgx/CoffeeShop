@@ -1,5 +1,8 @@
-import React, { useState } from 'react';
+import React, { useReducer } from 'react';
 import { Star, Users, Heart, Briefcase, Gift, Send } from 'lucide-react';
+import { submitQuoteRequest } from '../components/events/api';
+import type { FormData } from '../components/events/api';
+import { quoteStorage } from '../utils/quoteStorage';
 
 interface EventType {
   id: string;
@@ -10,18 +13,64 @@ interface EventType {
   popular: boolean;
 }
 
-interface FormData {
-  name: string;
-  email: string;
-  phone: string;
-  eventType: string;
-  eventDate: string;
-  guestCount: string;
-  location: string;
-  message: string;
+// 1. State and Action Types
+interface FormState {
+  formData: FormData;
+  errors: Partial<FormData>;
+  isSubmitting: boolean;
+  submitSuccess: boolean;
 }
 
+type FormAction =
+  | { type: 'SET_FIELD'; payload: { field: keyof FormData; value: string } }
+  | { type: 'SET_ERRORS'; payload: Partial<FormData> }
+  | { type: 'SUBMIT_START' }
+  | { type: 'SUBMIT_SUCCESS' }
+  | { type: 'RESET_FORM' };
+
+// 2. Initial State
+const initialFormState: FormState = {
+  formData: {
+    name: '',
+    email: '',
+    phone: '',
+    eventType: '',
+    eventDate: '',
+    guestCount: '',
+    location: '',
+    message: ''
+  },
+  errors: {},
+  isSubmitting: false,
+  submitSuccess: false,
+};
+
+// 3. Reducer Function
+const formReducer = (state: FormState, action: FormAction): FormState => {
+  switch (action.type) {
+    case 'SET_FIELD':
+      return {
+        ...state,
+        formData: { ...state.formData, [action.payload.field]: action.payload.value },
+        errors: { ...state.errors, [action.payload.field]: undefined },
+      };
+    case 'SET_ERRORS':
+      return { ...state, errors: action.payload };
+    case 'SUBMIT_START':
+      return { ...state, isSubmitting: true };
+    case 'SUBMIT_SUCCESS':
+      return { ...state, isSubmitting: false, submitSuccess: true, formData: initialFormState.formData };
+    case 'RESET_FORM':
+      return { ...initialFormState };
+    default:
+      return state;
+  }
+};
+
 const Events: React.FC = () => {
+  const [state, dispatch] = useReducer(formReducer, initialFormState);
+  const { formData, errors, isSubmitting, submitSuccess } = state;
+
   const eventTypes: EventType[] = [
     {
       id: 'weddings',
@@ -57,21 +106,6 @@ const Events: React.FC = () => {
     }
   ];
 
-  const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    phone: '',
-    eventType: '',
-    eventDate: '',
-    guestCount: '',
-    location: '',
-    message: ''
-  });
-
-  const [errors, setErrors] = useState<Partial<FormData>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
-
   const validateForm = (): boolean => {
     const newErrors: Partial<FormData> = {};
     if (!formData.name.trim()) newErrors.name = 'Name is required';
@@ -84,38 +118,42 @@ const Events: React.FC = () => {
     if (!formData.guestCount) newErrors.guestCount = 'Guest count is required';
     else if (isNaN(Number(formData.guestCount)) || Number(formData.guestCount) < 1) newErrors.guestCount = 'Please enter a valid number of guests';
     if (!formData.location) newErrors.location = 'Location is required';
-    setErrors(newErrors);
+    dispatch({ type: 'SET_ERRORS', payload: newErrors });
     return Object.keys(newErrors).length === 0;
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (errors[name as keyof FormData]) {
-      setErrors(prev => ({ ...prev, [name]: undefined }));
-    }
+    dispatch({ type: 'SET_FIELD', payload: { field: name as keyof FormData, value } });
   };
 
   const handleEventTypeSelect = (eventTypeId: string) => {
-    setFormData(prev => ({ ...prev, eventType: eventTypeId }));
-    if (errors.eventType) {
-      setErrors(prev => ({ ...prev, eventType: undefined }));
-    }
+    dispatch({ type: 'SET_FIELD', payload: { field: 'eventType', value: eventTypeId } });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (validateForm()) {
-      setIsSubmitting(true);
-      setTimeout(() => {
-        console.log('Form submitted:', formData);
-        setIsSubmitting(false);
-        setSubmitSuccess(true);
-        setFormData({
-          name: '', email: '', phone: '', eventType: '', eventDate: '',
-          guestCount: '', location: '', message: ''
+      dispatch({ type: 'SUBMIT_START' });
+      try {
+        // Store the quote request in JSON storage
+        const quoteRequest = quoteStorage.add({
+          name: formData.name,
+          email: formData.email,
+          phone: formData.phone,
+          eventType: formData.eventType,
+          eventDate: formData.eventDate,
+          guestCount: formData.guestCount,
+          location: formData.location,
+          message: formData.message,
         });
-      }, 1500);
+        
+        console.log('Quote request stored:', quoteRequest);
+        dispatch({ type: 'SUBMIT_SUCCESS' });
+      } catch (error) {
+        console.error('Submission failed:', error);
+        dispatch({ type: 'SET_ERRORS', payload: { message: 'Submission failed. Please try again.' } });
+      }
     }
   };
 
@@ -170,18 +208,13 @@ const Events: React.FC = () => {
     }
   ];
 
-  const trustIndicators = [
-    { value: "500+", label: "Events Served" },
-    { value: "98%", label: "Client Satisfaction" },
-    { value: "4.9/5", label: "Average Rating" },
-    { value: "24/7", label: "Support" }
-  ];
+  
 
   const renderStars = (rating: number) => {
     return Array(5).fill(0).map((_, i) => (
       <Star
         key={i}
-        className={`h-5 w-5 ${i < rating ? 'text-primary fill-current' : 'text-gray-300'}`}
+        className={`h-5 w-5 ${i < rating ? 'text-primary fill-current' : 'text-muted-foreground/50'}`}
         aria-hidden="true"
       />
     ));
@@ -198,251 +231,459 @@ const Events: React.FC = () => {
           }} 
         />
         <div className="absolute inset-0 bg-black/60" />
-        <div className="relative z-10 text-center text-white max-w-2xl mx-auto px-4 sm:px-6">
-          <h1 className="text-3xl sm:text-4xl md:text-6xl font-bold mb-3 sm:mb-4 drop-shadow-lg">
-            Elevate Your Event with a Coffee Bar
+        <div className="relative z-10 text-center px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
+            Elevate Your Next Event
           </h1>
-          <p className="text-lg sm:text-xl md:text-2xl text-amber-100 drop-shadow-md max-w-xl mx-auto">
-            The perfect coffee experience for any occasion.
+          <p className="text-xl md:text-2xl text-gray-200 mb-8 max-w-3xl mx-auto">
+            Premium coffee bar service that makes your special occasions unforgettable
           </p>
+          <a
+            href="#contact"
+            className="group inline-flex items-center justify-center px-8 py-3 text-base font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300 no-underline hover:no-underline md:py-4 md:text-lg md:px-10"
+          >
+            <span className="flex items-center">
+              <Send className="mr-2 w-5 h-5 text-primary-foreground transition-transform duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" style={{ willChange: 'transform' }}
+              />
+              <span>Request a Quote</span>
+            </span>
+          </a>
         </div>
       </section>
 
-      {/* Main Content Container */}
-      <div className="relative -mt-16 z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
-        {/* How It Works Section */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl sm:rounded-3xl shadow-xl sm:shadow-2xl overflow-hidden p-6 sm:p-8 lg:p-12">
-          <div className="text-center">
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl">
-              How It Works
+      {/* Event Types */}
+      <section className="py-16 bg-muted">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-extrabold text-foreground sm:text-4xl">
+              Our Event Services
             </h2>
-            <p className="mt-2 sm:mt-3 max-w-2xl mx-auto text-lg sm:text-xl text-gray-500 dark:text-gray-300 sm:mt-4">
-              Getting started with our mobile coffee bar service is simple.
+            <p className="mt-3 max-w-2xl mx-auto text-xl text-muted-foreground sm:mt-4">
+              Perfect for any occasion, from intimate gatherings to large celebrations
             </p>
           </div>
 
-          <div className="mt-8 sm:mt-12 grid grid-cols-1 gap-6 sm:gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              { title: "Submit Your Inquiry", description: "Fill out our simple form with details about your event." },
-              { title: "Customize Your Package", description: "We'll work with you to create the perfect coffee experience." },
-              { title: "Confirm Your Booking", description: "Review and confirm with our flexible payment options." },
-              { title: "Enjoy Your Event", description: "Relax while we handle the coffee service from start to finish." }
-            ].map((step, index) => (
-              <div key={index} className="flex flex-row sm:flex-col items-center text-left sm:text-center p-4 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-                <div className="flex items-center justify-center h-12 w-12 sm:h-16 sm:w-16 rounded-full bg-primary text-white text-xl sm:text-2xl font-bold border-4 border-white dark:border-gray-800 shadow-lg flex-shrink-0">
-                  {index + 1}
-                </div>
-                <div className="ml-4 sm:ml-0">
-                  <h3 className="sm:mt-6 text-base sm:text-lg font-medium text-gray-900 dark:text-white">
-                    {step.title}
-                  </h3>
-                  <p className="mt-1 sm:mt-2 text-sm sm:text-base text-gray-500 dark:text-gray-300">
-                    {step.description}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Event Types */}
-        <div id="event-types">
-          <div className="text-center">
-            <h2 className="text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl">
-              Perfect for Any Occasion
-            </h2>
-            <p className="mt-3 max-w-2xl mx-auto text-xl text-gray-500 dark:text-gray-300 sm:mt-4">
-              We bring the coffee shop experience to your event, no matter the size or location.
-            </p>
-          </div>
-
-          <div className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {eventTypes.map((eventType) => (
-              <button
-                key={eventType.id}
-                type="button"
-                onClick={() => handleEventTypeSelect(eventType.id)}
-                className={`relative p-6 text-left rounded-xl border-2 transition-all duration-300 ease-in-out group
-                  ${formData.eventType === eventType.id
-                    ? 'border-primary bg-primary-50 dark:bg-primary-900/20 shadow-lg'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-primary-300 dark:hover:border-primary-600 hover:bg-gray-50 dark:hover:bg-gray-800'
-                  }`}
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+            {eventTypes.map((event) => (
+              <div 
+                key={event.id}
+                onClick={() => handleEventTypeSelect(event.id)}
+                className={`relative bg-card rounded-2xl overflow-hidden shadow-custom-lg dark:shadow-lg transition-all duration-300 cursor-pointer hover:shadow-xl transform hover:-translate-y-1 border-2 ${
+                  formData.eventType === event.id 
+                    ? 'border-primary ring-2 ring-primary' 
+                    : 'border-transparent hover:border-primary/30'
+                }`}
               >
-                <div className="flex flex-col h-full">
-                  <div className="flex items-center mb-4">
-                    <div className={`p-2 rounded-lg transition-colors duration-300 ${
-                      formData.eventType === eventType.id
-                        ? 'bg-primary-100 dark:bg-primary-800/50'
-                        : 'bg-gray-100 dark:bg-gray-700'
-                    }`}>
-                      {eventType.icon &&
-                        React.createElement(eventType.icon.type, {
-                          className: `h-6 w-6 transition-all duration-300 group-hover:-rotate-[18deg] group-hover:scale-110 ${formData.eventType === eventType.id ? 'text-primary dark:text-primary-400' : 'text-gray-600 dark:text-gray-300'} group-hover:text-amber-300`,
-                          'aria-hidden': 'true'
-                        })
-                      }
-                    </div>
-                    <h3 className={`ml-3 text-lg font-semibold transition-colors duration-300
-                      ${formData.eventType === eventType.id
-                        ? 'text-primary dark:text-primary-300'
-                        : 'text-gray-900 dark:text-white group-hover:text-primary-700 dark:group-hover:text-primary-400'
-                      }`}>
-                      {eventType.name}
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-sm text-gray-600 dark:text-gray-300 flex-grow">
-                    {eventType.description}
-                  </p>
-                  <div className="mt-4 flex items-center justify-between">
-                    <span className="text-sm font-medium text-primary dark:text-primary-400">
-                      Min. {eventType.minGuests}+ guests
-                    </span>
-                    {eventType.popular && (
-                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800 dark:bg-primary-900/30 dark:text-primary-400">
-                        <Star className="h-3 w-3 mr-1 fill-current text-primary-600 dark:text-primary-400" /> Popular
-                      </span>
-                    )}
-                  </div>
-                </div>
-                {formData.eventType === eventType.id && (
-                  <div className="absolute top-2 right-2">
-                    <div className="flex items-center justify-center h-5 w-5 rounded-full bg-primary-600 shadow">
-                      <svg className="h-3.5 w-3.5 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                      </svg>
-                    </div>
+                {event.popular && (
+                  <div className="absolute top-4 right-4 bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                    Popular
                   </div>
                 )}
-              </button>
+                <div className="p-6 text-center">
+                  <div className="mx-auto h-16 w-16 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center text-primary mb-4">
+                    {event.icon}
+                  </div>
+                  <h3 className="text-lg font-semibold text-card-foreground mb-2">
+                    {event.name}
+                  </h3>
+                  <p className="text-muted-foreground text-sm">
+                    {event.description}
+                  </p>
+                  <div className="mt-4 text-sm text-muted-foreground">
+                    Min. {event.minGuests} guests
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
-          {errors.eventType && (
-            <p className="mt-2 text-sm text-red-600 text-center" id="event-type-error">
-              {errors.eventType}
-            </p>
-          )}
         </div>
+      </section>
 
-        {/* Testimonials and Form Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-          {/* Inquiry Form - Moved to top for mobile */}
-          <div className="order-1 lg:order-2">
-            <div id="inquiry" className="bg-white dark:bg-gray-800 shadow-xl rounded-3xl p-6 sm:p-8 lg:p-12">
-              <div className="text-center mb-8">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white">Request a Quote</h2>
-                <p className="mt-3 text-gray-500 dark:text-gray-300">Fill out the form below and we'll get back to you within 24 hours.</p>
-              </div>
-
-              {submitSuccess ? (
-                <div className="text-center py-12">
-                  <div className="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 dark:bg-green-900/30">
-                    <svg className="h-8 w-8 text-green-600 dark:text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
+      {/* Contact Form */}
+      <section id="contact" className="py-16 bg-background">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="bg-card shadow-custom-lg dark:shadow-xl rounded-2xl overflow-hidden">
+            <div className="grid md:grid-cols-2">
+              <div className="p-8">
+                <h2 className="text-2xl font-bold text-card-foreground mb-6">
+                  Request a Quote
+                </h2>
+                
+                {submitSuccess ? (
+                  <div className="text-center py-12">
+                    <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100">
+                      <svg className="h-6 w-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                    </div>
+                    <h3 className="mt-3 text-lg font-medium text-card-foreground">Thank you!</h3>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      We've received your request and will contact you shortly to discuss the details of your event.
+                    </p>
+                    <div className="mt-6">
+                      <button
+                        onClick={() => dispatch({ type: 'RESET_FORM' })}
+                        className="group inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300 no-underline"
+                      >
+                        <span className="flex items-center">
+                          <Send className="mr-2 w-5 h-5 text-primary-foreground transition-transform duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" style={{ willChange: 'transform' }}
+              />
+                          <span>Submit Another Request</span>
+                        </span>
+                      </button>
+                    </div>
                   </div>
-                  <h3 className="mt-4 text-xl sm:text-2xl font-medium text-gray-900 dark:text-white">Thank you for your inquiry!</h3>
-                  <p className="mt-2 text-gray-600 dark:text-gray-300">We've received your message and will get back to you within 24 hours.</p>
-                  <div className="mt-6">
-                    <button type="button" onClick={() => setSubmitSuccess(false)} className="inline-flex items-center px-6 py-3 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-primary hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50">Send Another Message</button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
-                  <div className="grid grid-cols-1 gap-4 sm:gap-6 sm:grid-cols-2">
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-6">
                     <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 sm:mb-2">Full Name *</label>
-                      <input type="text" name="name" id="name" value={formData.name} onChange={handleInputChange} placeholder="John Smith" className={`block w-full px-4 py-3 sm:py-2 rounded-lg text-base sm:text-sm ${errors.name ? 'border-red-300 text-red-900 placeholder-red-300' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'} shadow-sm focus:ring-primary focus:border-primary`} />
+                      <label htmlFor="name" className="block text-sm font-medium text-muted-foreground mb-1">
+                        Your Name *
+                      </label>
+                      <input
+                        type="text"
+                        id="name"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleInputChange}
+                        className={`w-full px-4 py-2 border bg-background text-foreground ${
+                          errors.name ? 'border-red-500' : 'border-muted-foreground/50'
+                        } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                      />
                       {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
                     </div>
-                    <div>
-                      <label htmlFor="email" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Email Address *</label>
-                      <input type="email" name="email" id="email" value={formData.email} onChange={handleInputChange} placeholder="you@example.com" className={`mt-1 block w-full rounded-md ${errors.email ? 'border-red-300 text-red-900' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'} shadow-sm focus:ring-primary focus:border-primary`} />
-                      {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="email" className="block text-sm font-medium text-muted-foreground mb-1">
+                          Email *
+                        </label>
+                        <input
+                          type="email"
+                          id="email"
+                          name="email"
+                          value={formData.email}
+                          onChange={handleInputChange}
+                          className={`w-full px-4 py-2 border bg-background text-foreground ${
+                            errors.email ? 'border-red-500' : 'border-muted-foreground/50'
+                          } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                        />
+                        {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
+                      </div>
+                      <div>
+                        <label htmlFor="phone" className="block text-sm font-medium text-muted-foreground mb-1">
+                          Phone *
+                        </label>
+                        <input
+                          type="tel"
+                          id="phone"
+                          name="phone"
+                          value={formData.phone}
+                          onChange={handleInputChange}
+                          className={`w-full px-4 py-2 border bg-background text-foreground ${
+                            errors.phone ? 'border-red-500' : 'border-muted-foreground/50'
+                          } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                        />
+                        {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
+                      </div>
                     </div>
+
                     <div>
-                      <label htmlFor="phone" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Phone Number *</label>
-                      <input type="tel" name="phone" id="phone" value={formData.phone} onChange={handleInputChange} placeholder="(555) 123-4567" className={`mt-1 block w-full rounded-md ${errors.phone ? 'border-red-300 text-red-900' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'} shadow-sm focus:ring-primary focus:border-primary`} />
-                      {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
-                    </div>
-                    <div>
-                      <label htmlFor="eventType" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Event Type *</label>
-                      <select name="eventType" id="eventType" value={formData.eventType} onChange={handleInputChange} className={`mt-1 block w-full rounded-md ${formData.eventType ? 'border-primary dark:border-primary-600' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'} shadow-sm focus:ring-primary focus:border-primary`}>
-                        <option value="" disabled>Select an event type</option>
-                        {eventTypes.map((type) => (<option key={type.id} value={type.id}>{type.name}</option>))}
+                      <label className="block text-sm font-medium text-muted-foreground mb-1">
+                        Event Type *
+                      </label>
+                      <select
+                        id="eventType"
+                        name="eventType"
+                        value={formData.eventType}
+                        onChange={handleInputChange}
+                        className={`w-full px-4 py-2 border bg-background text-foreground ${
+                          errors.eventType ? 'border-red-500' : 'border-muted-foreground/50'
+                        } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                      >
+                        <option value="">Select an event type</option>
+                        {eventTypes.map((event) => (
+                          <option key={event.id} value={event.id}>
+                            {event.name} (Min. {event.minGuests} guests)
+                          </option>
+                        ))}
                       </select>
                       {errors.eventType && <p className="mt-1 text-sm text-red-600">{errors.eventType}</p>}
+                      {errors.eventType && <p className="mt-1 text-sm text-red-600">{errors.eventType}</p>}
                     </div>
-                    <div>
-                      <label htmlFor="eventDate" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Event Date *</label>
-                      <input type="date" name="eventDate" id="eventDate" value={formData.eventDate} onChange={handleInputChange} min={new Date().toISOString().split('T')[0]} className={`mt-1 block w-full rounded-md ${errors.eventDate ? 'border-red-300 text-red-900' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'} shadow-sm focus:ring-primary focus:border-primary`} />
-                      {errors.eventDate && <p className="mt-1 text-sm text-red-600">{errors.eventDate}</p>}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label htmlFor="eventDate" className="block text-sm font-medium text-muted-foreground mb-1">
+                          Event Date *
+                        </label>
+                        <input
+                          type="date"
+                          id="eventDate"
+                          name="eventDate"
+                          value={formData.eventDate}
+                          onChange={handleInputChange}
+                          min={new Date().toISOString().split('T')[0]}
+                          className={`w-full px-4 py-2 border bg-background text-foreground ${
+                            errors.eventDate ? 'border-red-500' : 'border-muted-foreground/50'
+                          } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                        />
+                        {errors.eventDate && <p className="mt-1 text-sm text-red-600">{errors.eventDate}</p>}
+                      </div>
+                      <div>
+                        <label htmlFor="guestCount" className="block text-sm font-medium text-muted-foreground mb-1">
+                          Number of Guests *
+                        </label>
+                        <input
+                          type="number"
+                          id="guestCount"
+                          name="guestCount"
+                          min="1"
+                          value={formData.guestCount}
+                          onChange={handleInputChange}
+                          className={`w-full px-4 py-2 border bg-background text-foreground ${
+                            errors.guestCount ? 'border-red-500' : 'border-muted-foreground/50'
+                          } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                        />
+                        {errors.guestCount && <p className="mt-1 text-sm text-red-600">{errors.guestCount}</p>}
+                      </div>
                     </div>
+
                     <div>
-                      <label htmlFor="guestCount" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Expected Number of Guests *</label>
-                      <input type="number" name="guestCount" id="guestCount" min="1" value={formData.guestCount} onChange={handleInputChange} placeholder="100" className={`mt-1 block w-full rounded-md ${errors.guestCount ? 'border-red-300 text-red-900' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'} shadow-sm focus:ring-primary focus:border-primary`} />
-                      {errors.guestCount && <p className="mt-1 text-sm text-red-600">{errors.guestCount}</p>}
-                    </div>
-                    <div>
-                      <label htmlFor="location" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Event Location (City & Venue) *</label>
-                      <input type="text" name="location" id="location" value={formData.location} onChange={handleInputChange} placeholder="New York, NY - The Grand Ballroom" className={`mt-1 block w-full rounded-md ${errors.location ? 'border-red-300 text-red-900' : 'border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white'} shadow-sm focus:ring-primary focus:border-primary`} />
+                      <label htmlFor="location" className="block text-sm font-medium text-muted-foreground mb-1">
+                        Event Location *
+                      </label>
+                      <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        value={formData.location}
+                        onChange={handleInputChange}
+                        placeholder="Venue name and address"
+                        className={`w-full px-4 py-2 border bg-background text-foreground ${
+                          errors.location ? 'border-red-500' : 'border-muted-foreground/50'
+                        } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                      />
                       {errors.location && <p className="mt-1 text-sm text-red-600">{errors.location}</p>}
                     </div>
-                    <div className="sm:col-span-2">
-                      <label htmlFor="message" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Tell Us About Your Event</label>
-                      <textarea id="message" name="message" rows={4} value={formData.message} onChange={handleInputChange} placeholder="Any special requests, themes, or additional details we should know about?" className="mt-1 shadow-sm focus:ring-primary focus:border-primary block w-full sm:text-sm border-gray-300 dark:border-gray-600 dark:bg-gray-900 dark:text-white rounded-md" />
+
+                    <div>
+                      <label htmlFor="message" className="block text-sm font-medium text-muted-foreground mb-1">
+                        Tell us about your event
+                      </label>
+                      <textarea
+                        id="message"
+                        name="message"
+                        rows={4}
+                        value={formData.message}
+                        onChange={handleInputChange}
+                        placeholder="Any special requests, dietary restrictions, or additional details..."
+                        className="w-full px-4 py-2 border border-muted-foreground/50 rounded-lg focus:ring-2 focus:ring-ring focus:border-ring bg-background text-foreground"
+                      />
+                    </div>
+
+                    <div className="pt-2">
+                      <button
+                        type="submit"
+                        disabled={isSubmitting}
+                        className="group w-full flex justify-center items-center py-3 px-6 border border-transparent rounded-lg shadow-sm text-base font-medium text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                      >
+                        <span className="flex items-center">
+                          {isSubmitting ? (
+                            <>
+                              <svg className="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                              </svg>
+                              <span>Sending...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Send className="mr-2 w-5 h-5 text-primary-foreground transition-transform duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" style={{ willChange: 'transform' }}
+              />
+                              <span>Send Request</span>
+                            </>
+                          )}
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </div>
+
+              <div className="bg-muted p-8">
+                <div className="h-full flex flex-col">
+                  <h2 className="text-2xl font-bold text-foreground mb-6">
+                    Why Choose Us
+                  </h2>
+                  
+                  <div className="space-y-6">
+                    <div className="flex items-start">
+                      <div className="flex-shrink-0 h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                        <Star className="h-5 w-5" />
+                      </div>
+                      <div className="ml-4">
+                        <h3 className="text-lg font-medium text-foreground">Premium Quality</h3>
+                        <p className="mt-1 text-muted-foreground">
+                          We use only the finest specialty coffee beans, freshly roasted and brewed to perfection.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start">
+                      <div className="flex-shrink-0 h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                        <Users className="h-5 w-5" />
+                      </div>
+                      <div className="ml-4">
+                        <h3 className="text-lg font-medium text-foreground">Experienced Baristas</h3>
+                        <p className="mt-1 text-muted-foreground">
+                          Our professional baristas are trained to deliver exceptional service with a smile.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start">
+                      <div className="flex-shrink-0 h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div className="ml-4">
+                        <h3 className="text-lg font-medium text-foreground">Fully Insured</h3>
+                        <p className="mt-1 text-muted-foreground">
+                          We're fully licensed and insured for your peace of mind at every event.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start">
+                      <div className="flex-shrink-0 h-10 w-10 rounded-full bg-amber-100 dark:bg-amber-900/50 flex items-center justify-center text-amber-600 dark:text-amber-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                      <div className="ml-4">
+                        <h3 className="text-lg font-medium text-foreground">Customizable Options</h3>
+                        <p className="mt-1 text-muted-foreground">
+                          Tailored packages to fit your specific event needs and preferences.
+                        </p>
+                      </div>
                     </div>
                   </div>
-                  <button type="submit" disabled={isSubmitting} className={`group w-full inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 hover:opacity-90 active:opacity-80 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300 no-underline ${isSubmitting ? 'opacity-70 cursor-not-allowed' : ''}`}>
-                    <span className="flex items-center justify-center">
-                      <Send className="mr-2 w-5 h-5 transition-transform duration-300 ease-in-out will-change-transform transition-colors group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300 text-white" style={{ willChange: 'transform' }} aria-hidden="true" />
-                      <span className="no-underline" style={{ textDecoration: 'none' }}>{isSubmitting ? 'Sending...' : 'Send Inquiry'}</span>
-                    </span>
-                  </button>
-                </form>
-              )}
-            </div>
-          </div>
 
-          {/* Trust Indicators & Testimonials */}
-          <div className="order-2 lg:order-1 space-y-12">
-            <div className="bg-gray-50 dark:bg-gray-800/70 py-8 sm:py-12 px-4 sm:px-8 rounded-3xl shadow-xl">
-              <div className="text-center mb-8 sm:mb-10">
-                <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900 dark:text-white sm:text-4xl">Trusted by Event Planners & Hosts</h2>
-                <p className="mt-3 max-w-2xl mx-auto text-lg sm:text-xl text-gray-500 dark:text-gray-300">Don't just take our word for it. Here's what our clients have to say.</p>
-              </div>
-              <div className="grid grid-cols-2 gap-8 md:grid-cols-4 text-center">
-                {trustIndicators.map((indicator, index) => (
-                  <div key={index} className="p-2">
-                    <p className="text-4xl font-extrabold text-primary-600 dark:text-primary-400">{indicator.value}</p>
-                    <p className="mt-1 text-sm font-medium text-gray-500 dark:text-gray-400">{indicator.label}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:gap-6 md:gap-8 sm:grid-cols-2">
-              {testimonials.slice(0, 4).map((testimonial) => (
-                <div key={testimonial.id} className="group bg-white dark:bg-gray-800 rounded-xl sm:rounded-2xl shadow-lg p-4 sm:p-6 flex flex-col transition-all duration-300 hover:shadow-xl transform hover:-translate-y-1">
-                  <blockquote className="flex-grow">
-                    <p className="text-gray-600 dark:text-gray-300 text-sm sm:text-base italic leading-relaxed">"{testimonial.quote}"</p>
-                  </blockquote>
-                  <div className="mt-4 sm:mt-6 flex items-center">
-                    <div className="flex-shrink-0">
-                      <img className="h-8 w-8 sm:h-10 sm:w-10 rounded-full object-cover shadow-sm" src={testimonial.image} alt={testimonial.author} loading="lazy" />
+                  <div className="mt-auto pt-8">
+                    <h3 className="text-lg font-medium text-foreground mb-4">
+                      Have questions?
+                    </h3>
+                    <div className="space-y-2">
+                      <div className="flex">
+                        <svg className="h-6 w-6 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <a href="mailto:events@coffeeshop.com" className="ml-3 text-base text-muted-foreground hover:text-foreground">
+                          events@coffeeshop.com
+                        </a>
+                      </div>
+                      <div className="flex">
+                        <svg className="h-6 w-6 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                        </svg>
+                        <a href="tel:+15551234567" className="ml-3 text-base text-muted-foreground hover:text-foreground">
+                          (555) 123-4567
+                        </a>
+                      </div>
                     </div>
-                    <div className="ml-3 sm:ml-4">
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white">{testimonial.author}</p>
-                      <p className="text-xs text-amber-600 dark:text-amber-400">{testimonial.role}</p>
-                    </div>
-                    <div className="ml-auto flex-shrink-0 flex items-center">{renderStars(testimonial.rating)}</div>
                   </div>
                 </div>
-              ))}
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <div className="pb-24" />
+      </section>
+
+      {/* Testimonials */}
+      <section className="py-16 bg-muted">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-extrabold text-foreground sm:text-4xl">
+              What Our Clients Say
+            </h2>
+            <p className="mt-3 max-w-2xl mx-auto text-xl text-muted-foreground sm:mt-4">
+              Don't just take our word for it - hear from our satisfied clients
+            </p>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {testimonials.slice(0, 3).map((testimonial) => (
+              <div key={testimonial.id} className="bg-card rounded-2xl shadow-lg p-6 flex flex-col h-full">
+                <div className="flex items-center mb-4">
+                  <img 
+                    className="h-12 w-12 rounded-full object-cover" 
+                    src={testimonial.image} 
+                    alt={testimonial.author} 
+                  />
+                  <div className="ml-4">
+                    <h4 className="font-medium text-card-foreground">{testimonial.author}</h4>
+                    <p className="text-sm text-muted-foreground">{testimonial.role}</p>
+                  </div>
+                </div>
+                <div className="flex mb-3">
+                  {renderStars(testimonial.rating)}
+                </div>
+                <blockquote className="flex-grow">
+                  <p className="text-muted-foreground text-sm sm:text-base italic leading-relaxed">"{testimonial.quote}"</p>
+                </blockquote>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="bg-primary">
+        <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">
+          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+            <span className="block">Ready to book your event?</span>
+            <span className="block text-primary-100">Let's make it special together.</span>
+          </h2>
+          <div className="mt-8 flex gap-3 lg:mt-0 lg:flex-shrink-0">
+            <div className="inline-flex rounded-md shadow">
+              <a
+                href="#contact"
+                className="group inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-primary bg-white hover:bg-white/90 active:bg-white/95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50 transition-all duration-200 no-underline hover:no-underline shadow-sm hover:shadow-md"
+              >
+                <span className="flex items-center">
+                  <Send 
+                    className="mr-2 w-5 h-5 text-primary transition-transform duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" 
+                    style={{ willChange: 'transform' }}
+                    aria-hidden="true"
+                  />
+                  <span>Get Started</span>
+                </span>
+              </a>
+            </div>
+            <div className="inline-flex rounded-md shadow">
+              <a
+                href="tel:+15551234567"
+                className="group inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary/50 transition-all duration-200 no-underline hover:no-underline shadow-sm hover:shadow-md"
+              >
+                <span className="flex items-center">
+                  <svg 
+                    className="w-6 h-6 mr-2 text-white group-hover:text-amber-300 transition-all duration-300 transform group-hover:-translate-y-0.5 group-hover:scale-105"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                    style={{ willChange: 'transform' }}
+                  >
+                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                  </svg>
+                  <span>Call Us Now</span>
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };

@@ -1,12 +1,18 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ParallaxProvider } from 'react-scroll-parallax';
-import { ThemeProvider } from './context/ThemeContext';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import ThemeProvider from './context/ThemeProvider';
 import { CartProvider } from './context/CartContext';
+import { AuthProvider } from './context/AuthContext';
 import NavBar from './components/layout/NavBar';
 import Footer from './components/layout/Footer';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 import Cart from './components/cart/Cart';
+import ProtectedRoute from './components/ProtectedRoute';
+
+// Create a client
+const queryClient = new QueryClient();
 
 // Lazy load page components
 const Home = lazy(() => import('./pages/Home'));
@@ -14,7 +20,16 @@ const Menu = lazy(() => import('./pages/Menu'));
 const About = lazy(() => import('./pages/About'));
 const Contact = lazy(() => import('./pages/Contact'));
 const Events = lazy(() => import('./pages/Events'));
+const EventsCalendar = lazy(() => import('./pages/EventsCalendar'));
+const Blog = lazy(() => import('./pages/Blog'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const OwnerDashboard = lazy(() => import('./pages/OwnerDashboard'));
+const EmployeeDashboard = lazy(() => import('./pages/EmployeeDashboard'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const ManageEmployees = lazy(() => import('./components/ManageEmployees'));
 
 // Add prefetching for better performance
 const prefetchRoutes = () => {
@@ -24,7 +39,17 @@ const prefetchRoutes = () => {
     import('./pages/About'),
     import('./pages/Contact'),
     import('./pages/Events'),
+    import('./pages/EventsCalendar'),
+    import('./pages/Blog'),
     import('./pages/NotFound'),
+    import('./pages/LoginPage'),
+    import('./pages/RegisterPage'),
+    import('./pages/ForgotPasswordPage'),
+    import('./pages/ResetPasswordPage'),
+    import('./pages/OwnerDashboard'),
+    import('./pages/EmployeeDashboard'),
+    // removed: import('./pages/FullPageLogin'),
+    import('./pages/OwnerDashboard'), // Dashboard placeholder
   ];
   
   // Start prefetching all routes
@@ -33,37 +58,78 @@ const prefetchRoutes = () => {
 
 // Start prefetching after the initial render
 if (typeof window !== 'undefined') {
-  // Small delay to avoid blocking the main thread
   setTimeout(prefetchRoutes, 2000);
 }
 
 const App = () => {
   return (
-    <ParallaxProvider>
+    <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <CartProvider>
-          <Router>
-            <div className="flex flex-col min-h-screen">
-              <NavBar />
-              <Cart />
-              <main className="flex-grow">
-                <Suspense fallback={<LoadingSpinner fullScreen />}>
-                  <Routes>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/menu" element={<Menu />} />
-                    <Route path="/about" element={<About />} />
-                    <Route path="/contact" element={<Contact />} />
-                    <Route path="/events" element={<Events />} />
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </Suspense>
-              </main>
-              <Footer />
-            </div>
-          </Router>
-        </CartProvider>
+        <AuthProvider>
+          <CartProvider>
+            <ParallaxProvider>
+              <Router>
+                <div className="flex flex-col min-h-screen">
+                  <NavBar />
+                  <Cart />
+                  <main className="flex-grow">
+                    <Suspense fallback={<LoadingSpinner fullScreen />}>
+                      <Routes>
+                        <Route path="/" element={<Home />} />
+                        <Route path="/menu" element={<Menu />} />
+                        <Route path="/about" element={<About />} />
+                        <Route path="/contact" element={<Contact />} />
+                        <Route path="/events" element={<Events />} />
+                        <Route path="/calendar" element={<EventsCalendar />} />
+                        <Route path="/blog" element={<Blog />} />
+                        <Route path="/login" element={<LoginPage />} />
+                        <Route path="/register" element={<RegisterPage />} />
+                        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                        <Route path="/reset-password" element={<ResetPasswordPage />} />
+                        <Route
+                          path="/owner-dashboard"
+                          element={
+                            <ProtectedRoute requiredRole="owner">
+                              <OwnerDashboard />
+                            </ProtectedRoute>
+                          }
+                        />
+                        <Route
+                          path="/owner/*"
+                          element={
+                            <ProtectedRoute requiredRole="owner">
+                              <OwnerDashboard />
+                            </ProtectedRoute>
+                          }
+                        />
+                        <Route
+                          path="/employee/*"
+                          element={
+                            <ProtectedRoute requiredRole={['manager', 'barista', 'casual']}>
+                              <EmployeeDashboard />
+                            </ProtectedRoute>
+                          }
+                        />
+                        <Route
+                          path="/manage-employees"
+                          element={
+                            <ProtectedRoute requiredRole="owner">
+                              <ManageEmployees />
+                            </ProtectedRoute>
+                          }
+                        />
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </Suspense>
+                  </main>
+                  <Footer />
+                </div>
+              </Router>
+            </ParallaxProvider>
+          </CartProvider>
+        </AuthProvider>
       </ThemeProvider>
-    </ParallaxProvider>
+    </QueryClientProvider>
   );
 };
 

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ShoppingCart, Check } from 'lucide-react';
-import { useCart } from '../../context/CartContext';
+import { useCart } from '../../hooks/useCart';
 
 type AddToCartButtonProps = {
   item: {
@@ -36,7 +36,7 @@ const AddToCartButton: React.FC<AddToCartButtonProps> = ({
     <button
       type="button"
       onClick={handleAddToCart}
-      className={`group inline-flex items-center justify-center px-5 py-3 text-base font-semibold rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300 ${selected ? 'scale-105 bg-green-600' : ''} ${className}`}
+      className={`group inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300 ${selected ? 'scale-105 bg-green-600' : ''} ${className}`}
       style={{ boxShadow: '0 2px 8px rgba(0,0,0,0.08)', transition: 'transform 0.3s, background 0.3s' }}
       aria-pressed={selected}
     >

@@ -33,27 +33,25 @@ const VisitUsSection: React.FC<VisitUsSectionProps> = ({ paddingY = 'md', onView
   };
 
   return (
-    <section className={`bg-gray-50 dark:bg-gray-800 ${paddingClasses[paddingY]}`}>
+    <section className={`bg-muted ${paddingClasses[paddingY]}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">Visit Us</h2>
-          <p className="text-lg text-gray-600 dark:text-gray-300">Our locations and business hours</p>
+          <h2 className="text-3xl font-bold text-foreground mb-3">Visit Us</h2>
+          <p className="text-lg text-muted-foreground">Our locations and business hours</p>
         </div>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {locations.map((item, index) => (
             <div 
               key={index} 
-              className={`bg-white dark:bg-gray-700 rounded-xl shadow-md overflow-hidden transition-all duration-300 hover:shadow-lg ${
-                item.isMainLocation ? 'border-2 border-primary' : ''
-              }`}
+              className={`bg-card rounded-xl shadow-custom-lg dark:shadow-2xl overflow-hidden transition-all duration-300 ring-1 ring-white/10 hover:shadow-xl dark:hover:shadow-[0_35px_60px_-15px_rgba(0,0,0,0.3)] hover:ring-white/20 ${item.isMainLocation ? 'border-2 border-primary' : ''}`}
             >
               <div className="p-6 h-full flex flex-col">
                 <div className="flex justify-between items-start mb-4">
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">{item.day}</h3>
+                    <h3 className="text-xl font-bold text-card-foreground">{item.day}</h3>
                     {item.date && (
-                      <p className="text-sm text-gray-500 dark:text-gray-400">
+                      <p className="text-sm text-muted-foreground">
                         {item.date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                       </p>
                     )}
@@ -67,22 +65,21 @@ const VisitUsSection: React.FC<VisitUsSectionProps> = ({ paddingY = 'md', onView
                 
                 <div className="flex-1 space-y-3">
                   <div>
-                    <h4 className="text-lg font-semibold text-gray-900 dark:text-white">{item.location}</h4>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">{item.address}</p>
+                    <h4 className="text-lg font-semibold text-card-foreground">{item.location}</h4>
+                    <p className="text-sm text-muted-foreground">{item.address}</p>
                   </div>
-                  
                   <div className="space-y-2">
-                    <div className="flex items-start text-sm text-gray-600 dark:text-gray-300">
-                      <svg className="flex-shrink-0 mt-0.5 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <div className="flex items-start text-sm text-muted-foreground">
+                      <svg className="flex-shrink-0 mt-0.5 mr-1.5 h-5 w-5 text-muted-foreground" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
                       </svg>
-                      {item.time}
+                      <span className="text-muted-foreground">{item.time}</span>
                     </div>
                     
                     {!item.isWeekendCard && (
                       <>
-                        <div className="flex items-start text-sm text-gray-600 dark:text-gray-300">
-                          <svg className="flex-shrink-0 mt-0.5 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div className="flex items-start text-sm">
+                          <svg className="flex-shrink-0 mt-0.5 mr-1.5 h-5 w-5 text-primary-600 dark:text-primary-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                           </svg>
                           <a href={`tel:${item.phone}`} className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
@@ -90,8 +87,8 @@ const VisitUsSection: React.FC<VisitUsSectionProps> = ({ paddingY = 'md', onView
                           </a>
                         </div>
                         
-                        <div className="flex items-start text-sm text-gray-600 dark:text-gray-300">
-                          <svg className="flex-shrink-0 mt-0.5 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <div className="flex items-start text-sm">
+                          <svg className="flex-shrink-0 mt-0.5 mr-1.5 h-5 w-5 text-primary-600 dark:text-primary-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                           </svg>
                           <a href={`mailto:${item.email}`} className="text-primary-600 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">
@@ -103,7 +100,7 @@ const VisitUsSection: React.FC<VisitUsSectionProps> = ({ paddingY = 'md', onView
                   </div>
                 </div>
                 
-                <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-600">
+                <div className="mt-4 pt-4 border-t">
                   <a 
                     href="#map"
                     onClick={e => handleViewOnMapClick(e, item.location, item.locationUrl)}

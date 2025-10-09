@@ -3,6 +3,8 @@ import typography from '@tailwindcss/typography';
 import forms from '@tailwindcss/forms';
 import animate from 'tailwindcss-animate';
 
+const colors = require('tailwindcss/colors');
+
 export default {
   darkMode: 'class',
   content: [
@@ -24,7 +26,13 @@ export default {
         ring: 'hsl(var(--ring))',
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
+        card: 'hsl(var(--card))',
+        'card-foreground': 'hsl(var(--card-foreground))',
+        // Semantic palette mapped to CSS variables
+        muted: 'hsl(var(--muted))',
+        'muted-foreground': 'hsl(var(--muted-foreground))',
         primary: {
+          ...colors.orange,
           DEFAULT: '#FF6B35',  // Vibrant orange
           foreground: '#ffffff',
           50: '#FFF5F0',
@@ -38,25 +46,15 @@ export default {
           800: '#992B09',
           900: '#7B1C00',
         },
+        // Override blue colors to use orange
+        blue: colors.orange,
+        indigo: colors.orange,
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
       },
       boxShadow: {
-        'button': '0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06)',
-        'button-hover': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
-      },
-      borderRadius: {
-        'button': '0.5rem',
-      },
-      transitionProperty: {
-        'button': 'background-color, border-color, color, fill, stroke, opacity, box-shadow, transform',
-      },
-      transitionDuration: {
-        'button': '150ms',
-      },
-      transitionTimingFunction: {
-        'button': 'cubic-bezier(0.4, 0, 0.2, 1)',
+        'custom-lg': '0 5px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
       },
     },
   },

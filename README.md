@@ -58,6 +58,9 @@ A modern, responsive coffee shop website built with React, TypeScript, and Tailw
 src/
 ├── assets/           # Static assets (images, icons, etc.)
 ├── components/       # Reusable UI components
+│   ├── calendar/     # Components for the events calendar
+│   ├── cart/         # Components for the shopping cart
+│   ├── events/       # Components for the events page
 │   ├── layout/       # Layout components (Header, Footer, etc.)
 │   └── ui/           # Small, reusable UI components
 ├── context/          # React context providers
@@ -65,6 +68,14 @@ src/
 ├── styles/           # Global styles and Tailwind configuration
 └── utils/            # Utility functions
 ```
+
+## 🏛️ Architecture
+
+This project uses a modern React architecture with the following key principles:
+
+- **State Management with `useReducer`:** For complex components like the `EventsCalendar` and the `Events` page form, we use the `useReducer` hook to manage state in a predictable and centralized way.
+- **Mock API:** To simulate a real-world backend, we use a mock API for data fetching and mutations. This makes the components ready for integration with a real backend.
+- **Component-Based Architecture:** The application is broken down into small, reusable components. This makes the code easier to understand, test, and maintain.
 
 ## 🎨 Styling
 
