@@ -429,9 +429,9 @@ const CRMDashboard: React.FC = () => {
           <h3 className="text-lg font-semibold text-card-foreground">Customer Segments</h3>
           <button
             onClick={() => setShowSegmentModal(true)}
-            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2 group"
           >
-            <Target className="h-4 w-4" />
+            <Target className="h-4 w-4 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 group-hover:text-amber-300" />
             Create Segment
           </button>
         </div>

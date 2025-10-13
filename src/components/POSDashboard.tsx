@@ -219,8 +219,7 @@ const POSDashboard: React.FC = () => {
             <select
               value={selectedPeriod}
               onChange={(e) => setSelectedPeriod(e.target.value as any)}
-              className="px-3 py-2 rounded-lg bg-background text-foreground"
-              style={{ border: '1px solid #374151' }}
+              className="px-3 py-2 rounded-lg bg-background text-foreground shadow-sm border-0"
             >
               <option value="today">Today</option>
               <option value="week">This Week</option>
@@ -228,12 +227,11 @@ const POSDashboard: React.FC = () => {
             </select>
             <button
               onClick={loadPOSData}
-              className="px-3 py-2 rounded-lg bg-background text-foreground hover:bg-muted"
-              style={{ border: '1px solid #374151' }}
+              className="px-3 py-2 rounded-lg bg-background text-foreground hover:bg-muted shadow-sm border-0"
             >
               <RefreshCw className="h-4 w-4" />
             </button>
-            <button className="px-3 py-2 rounded-lg bg-background text-foreground hover:bg-muted" style={{ border: '1px solid #374151' }}>
+            <button className="px-3 py-2 rounded-lg bg-background text-foreground hover:bg-muted shadow-sm border-0">
               <Download className="h-4 w-4" />
             </button>
           </div>

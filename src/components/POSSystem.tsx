@@ -235,15 +235,13 @@ const POSSystem: React.FC = () => {
                 placeholder="Search menu items..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-lg focus:ring-2 focus:ring-ring focus:border-ring bg-background text-foreground"
-                style={{ border: '1px solid #374151' }}
+                className="w-full pl-10 pr-4 py-2 rounded-lg focus:ring-2 focus:ring-ring bg-background text-foreground shadow-sm border-0"
               />
             </div>
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-4 py-2 rounded-lg bg-background text-foreground"
-              style={{ border: '1px solid #374151' }}
+              className="px-4 py-2 rounded-lg bg-background text-foreground shadow-sm border-0"
             >
               {categories.map(category => (
                 <option key={category} value={category}>
@@ -261,8 +259,7 @@ const POSSystem: React.FC = () => {
                 type="text"
                 placeholder="Search customer by name or email..."
                 onChange={(e) => searchCustomers(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-lg focus:ring-2 focus:ring-ring focus:border-ring bg-background text-foreground"
-                style={{ border: '1px solid #374151' }}
+                className="w-full pl-10 pr-4 py-2 rounded-lg focus:ring-2 focus:ring-ring bg-background text-foreground shadow-sm border-0"
               />
             </div>
             {selectedCustomer && (
@@ -280,7 +277,6 @@ const POSSystem: React.FC = () => {
             <div
               key={item.id}
               className="bg-card p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer min-h-[140px] flex flex-col"
-              style={{ border: '1px solid #374151' }}
               onClick={() => addToCart(item)}
             >
               <div className="flex justify-between items-start mb-2 min-h-[2.5rem]">
@@ -344,7 +340,7 @@ const POSSystem: React.FC = () => {
             {/* Scrollable Cart Items */}
             <div className="space-y-2 flex-1 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent min-h-0">
               {cart.map(item => (
-                <div key={item.menuItem.id} className="bg-card p-3 rounded-lg hover:bg-card/80 transition-colors" style={{ border: '1px solid #374151' }}>
+                <div key={item.menuItem.id} className="bg-card p-3 rounded-lg hover:bg-card/80 transition-colors shadow-sm">
                   <div className="flex justify-between items-start mb-2">
                     <div className="flex-1 pr-2">
                       <h4 className="font-medium text-card-foreground text-sm leading-tight break-words">
@@ -406,7 +402,7 @@ const POSSystem: React.FC = () => {
 
         {/* Payment Section */}
         {cart.length > 0 && (
-          <div className="pt-4" style={{ borderTop: '1px solid #374151' }}>
+          <div className="pt-4 border-t border-muted-foreground/20">
             {/* Totals */}
             <div className="space-y-2 mb-4">
               <div className="flex justify-between">
@@ -417,7 +413,7 @@ const POSSystem: React.FC = () => {
                 <span>Tax (8%):</span>
                 <span>${cartTotals.tax.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-lg font-bold pt-2" style={{ borderTop: '1px solid #374151' }}>
+              <div className="flex justify-between text-lg font-bold pt-2 border-t border-muted-foreground/20">
                 <span>Total:</span>
                 <span>${cartTotals.total.toFixed(2)}</span>
               </div>
@@ -437,10 +433,9 @@ const POSSystem: React.FC = () => {
                       onClick={() => setPaymentMethod(method.type)}
                       className={`p-3 rounded-lg transition-colors flex items-center gap-2 ${
                         paymentMethod === method.type
-                          ? 'bg-primary/10 text-primary'
-                          : ''
+                          ? 'bg-primary/10 text-primary ring-2 ring-primary/20'
+                          : 'hover:bg-muted shadow-sm'
                       }`}
-                      style={{ border: paymentMethod === method.type ? '1px solid #f97316' : '1px solid #374151' }}
                     >
                       <Icon className="h-4 w-4" />
                       <span className="text-sm">{method.label}</span>
@@ -461,8 +456,7 @@ const POSSystem: React.FC = () => {
                   step="0.01"
                   value={cashReceived}
                   onChange={(e) => setCashReceived(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3 py-2 rounded-lg bg-background text-foreground"
-                  style={{ border: '1px solid #374151' }}
+                  className="w-full px-3 py-2 rounded-lg bg-background text-foreground shadow-sm border-0"
                   placeholder="0.00"
                 />
                 {cashReceived > 0 && (
@@ -504,8 +498,7 @@ const POSSystem: React.FC = () => {
               </button>
               <button
                 onClick={clearCart}
-                className="w-full py-2 rounded-lg hover:bg-muted transition-colors"
-                style={{ border: '1px solid #374151' }}
+                className="w-full py-2 rounded-lg hover:bg-muted transition-colors shadow-sm"
               >
                 Clear Cart
               </button>
@@ -542,7 +535,7 @@ const POSSystem: React.FC = () => {
                   <span>{lastSale.customerName}</span>
                 </div>
               )}
-              <div className="flex justify-between font-bold text-lg pt-2" style={{ borderTop: '1px solid #374151' }}>
+              <div className="flex justify-between font-bold text-lg pt-2 border-t border-muted-foreground/20">
                 <span>Total:</span>
                 <span>${lastSale.amount.toFixed(2)}</span>
               </div>
@@ -561,8 +554,7 @@ const POSSystem: React.FC = () => {
                   // In a real app, this would print the receipt
                   console.log('Print receipt:', lastSale);
                 }}
-                className="flex-1 py-2 rounded-lg hover:bg-muted"
-                style={{ border: '1px solid #374151' }}
+                className="flex-1 py-2 rounded-lg hover:bg-muted shadow-sm"
               >
                 Print Receipt
               </button>

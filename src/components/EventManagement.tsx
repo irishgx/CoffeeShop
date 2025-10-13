@@ -866,7 +866,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                       placeholder="Search quotes..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-3 py-2 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring sm:text-sm"
+                      className="w-full pl-10 pr-3 py-2 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring sm:text-sm border-0"
                     />
                   </div>
                 </div>
@@ -874,7 +874,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                   <select
                     value={filter}
                     onChange={(e) => setFilter(e.target.value as 'all' | QuoteRequest['status'])}
-                    className="w-full px-3 py-2 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring sm:text-sm"
+                    className="w-full px-3 py-2 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring sm:text-sm border-0"
                   >
                     <option value="all">All Status</option>
                     <option value="pending">Pending</option>

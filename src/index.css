@@ -31,20 +31,20 @@
   }
   
   .dark {
-    /* Dark theme colors */
-    --background: 220 20% 8%;
+    /* Dark theme colors - blue-based palette with improved contrast */
+    --background: 220 25% 8%;
     --foreground: 210 40% 98%;
     --primary: 24 95% 57%;
     --primary-foreground: 0 0% 100%;
-    --muted: 220 20% 14%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --card: 220 20% 14%;
+    --muted: 220 25% 12%;
+    --muted-foreground: 215 20.2% 75%;
+    --card: 220 25% 10%;
     --card-foreground: 210 40% 98%;
     
-    /* Border */
-    --border: 220 20% 25%;
-    --input: 220 20% 25%;
-    --border-input: 220 20% 25%;
+    /* Border - improved visibility with blue tones */
+    --border: 220 25% 20%;
+    --input: 220 25% 18%;
+    --border-input: 220 25% 20%;
     --ring: 24 95% 57%;
   }
   
@@ -95,6 +95,95 @@
   .dark input[type="datetime-local"]::-webkit-datetime-edit-day-field,
   .dark input[type="datetime-local"]::-webkit-datetime-edit-year-field {
     border: none !important;
+  }
+  
+  /* Enhanced dark theme improvements - blue-based */
+  .dark {
+    /* Better section separation with blue tones */
+    .bg-muted {
+      background-color: hsl(220 25% 12%);
+      border-top: 1px solid hsl(220 25% 18%);
+      border-bottom: 1px solid hsl(220 25% 18%);
+    }
+    
+    /* Improved card shadows and borders with blue accents */
+    .bg-card {
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+      border: 1px solid hsl(220 25% 20%);
+    }
+    
+    /* Better hover effects for cards with blue highlights */
+    .bg-card:hover {
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+      border-color: hsl(220 25% 30%);
+      transform: translateY(-1px);
+    }
+    
+    /* Enhanced form inputs with blue styling */
+    input[type="email"], input[type="text"], textarea {
+      background-color: hsl(220 25% 15%);
+      border: 1px solid hsl(220 25% 20%);
+      color: hsl(210 40% 98%);
+    }
+    
+    input[type="email"]:focus, input[type="text"]:focus, textarea:focus {
+      border-color: hsl(24 95% 57%);
+      box-shadow: 0 0 0 3px hsl(24 95% 57% / 0.15);
+    }
+    
+    
+    /* Better map iframe styling with blue tint */
+    iframe {
+      filter: brightness(0.85) contrast(1.1) hue-rotate(200deg) saturate(0.8);
+      border-radius: 0.5rem;
+    }
+    
+    /* Clean button styling without glow */
+    .bg-primary {
+      box-shadow: none;
+    }
+    
+    .bg-primary:hover {
+      box-shadow: none;
+    }
+    
+    /* Additional blue-themed enhancements */
+    .ring-1 {
+      border-color: hsl(220 25% 20%);
+    }
+    
+    .border-border {
+      border-color: hsl(220 25% 20%);
+    }
+    
+    /* Blue-tinted scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: hsl(220 25% 12%);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: hsl(220 25% 25%);
+      border-radius: 4px;
+    }
+    
+    ::-webkit-scrollbar-thumb:hover {
+      background: hsl(220 25% 35%);
+    }
+    
+    /* Clean hover effects without glow */
+    .hover\:shadow-xl:hover {
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+    }
+    
+    /* Blue accent for selection */
+    ::selection {
+      background-color: hsl(220 25% 25%);
+      color: hsl(210 40% 98%);
+    }
   }
   
   /* React DatePicker dark theme styling */
@@ -152,9 +241,9 @@
   }
   
   .dark .react-datepicker__input-container input {
-    background: hsl(var(--background)) !important;
+    background: hsl(var(--input)) !important;
     color: hsl(var(--foreground)) !important;
-    border: none !important;
+    border: 1px solid hsl(var(--border)) !important;
   }
   
   * {

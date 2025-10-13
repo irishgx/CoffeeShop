@@ -116,60 +116,60 @@ const NavBar = () => {
             </Link>
           </div>
 
-          <div className="hidden md:flex items-center space-x-4">
-            <div
-              className="relative py-4 -my-4"
-              ref={dropdownRef}
-              onMouseEnter={() => setCompanyDropdownOpen(true)}
-              onMouseLeave={() => setCompanyDropdownOpen(false)}
-            >
-              <button
-                onClick={() => setCompanyDropdownOpen(!companyDropdownOpen)}
-                className={`flex items-center no-underline hover:no-underline ${navLinkClasses(isCompanyActive)}`}
-                aria-expanded={companyDropdownOpen}
-                aria-haspopup="true"
+          <div className="hidden md:flex items-center">
+            {/* Main Navigation */}
+            <div className="flex items-center space-x-1">
+              <div
+                className="relative py-4 -my-4"
+                ref={dropdownRef}
+                onMouseEnter={() => setCompanyDropdownOpen(true)}
+                onMouseLeave={() => setCompanyDropdownOpen(false)}
               >
-                Company
-                <ChevronDown className={`h-4 w-4 ml-1 transition-transform duration-200 ${companyDropdownOpen ? 'rotate-180' : 'rotate-0'}`} />
-              </button>
-              {companyDropdownOpen && (
-                <div
-                  className="absolute left-1/2 transform -translate-x-1/2 mt-2 w-max rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95"
-                  role="menu"
+                <button
+                  onClick={() => setCompanyDropdownOpen(!companyDropdownOpen)}
+                  className={`flex items-center no-underline hover:no-underline ${navLinkClasses(isCompanyActive)}`}
+                  aria-expanded={companyDropdownOpen}
+                  aria-haspopup="true"
                 >
-                  <div className="py-1 space-y-1 p-1">
-                    <Link to="/about" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>About Us</Link>
-                    <Link to="/blog" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>Blog</Link>
-                    <Link to="/contact" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>Contact</Link>
-                    <Link to="/calendar" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>Calendar</Link>
+                  Company
+                  <ChevronDown className={`h-4 w-4 ml-1 transition-transform duration-200 ${companyDropdownOpen ? 'rotate-180' : 'rotate-0'}`} />
+                </button>
+                {companyDropdownOpen && (
+                  <div
+                    className="absolute left-0 mt-2 w-max rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95"
+                    role="menu"
+                  >
+                    <div className="py-1 space-y-1 p-1">
+                      <Link to="/about" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>About Us</Link>
+                      <Link to="/blog" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>Blog</Link>
+                      <Link to="/contact" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>Contact</Link>
+                      <Link to="/calendar" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>Calendar</Link>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
+
+              <Link to="/events" className={`no-underline hover:no-underline ${navLinkClasses(currentPath === '/events')}`}>Events</Link>
+
+              <Link
+                to="/menu"
+                className={`no-underline hover:no-underline ${navLinkClasses(currentPath === '/menu')}`}
+              >
+                Order Now
+              </Link>
             </div>
 
-            <Link to="/events" className={`no-underline hover:no-underline ${navLinkClasses(currentPath === '/events')}`}>Events</Link>
+            {/* Visual Separator */}
+            <div className="h-6 w-px bg-border mx-6" />
 
-            <Link
-              to="/menu"
-              className="group inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 no-underline shadow-md"
-            >
-              <ShoppingCart className="h-5 w-5 mr-2 text-primary-foreground transition-transform duration-300 ease-in-out group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" />
-              <span>Order</span>
-            </Link>
+            {/* User Actions Section */}
+            <div className="flex items-center space-x-3">
+              {/* Cart */}
+              <div className="relative">
+                <CartButton />
+              </div>
 
-            <div className="flex items-center space-x-4 ml-4">
-              <button
-                onClick={toggleTheme}
-                className="p-2 rounded-full text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
-                aria-label="Toggle theme"
-              >
-                {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-              </button>
-
-              <div className="h-6 w-px bg-border" />
-
-              <CartButton />
-
+              {/* User Menu */}
               {authState.isAuthenticated ? (
                 <div
                   className="relative py-4 -my-4"
@@ -179,7 +179,7 @@ const NavBar = () => {
                 >
                   <button
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center p-2 rounded-full text-muted-foreground hover:text-foreground focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
+                    className="flex items-center p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
                     aria-expanded={userDropdownOpen}
                   >
                     <User className="h-5 w-5" />
@@ -226,12 +226,21 @@ const NavBar = () => {
               ) : (
                 <Link
                   to="/login"
-                  className="group inline-flex items-center justify-center px-3 py-1.5 rounded-lg text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 no-underline shadow-sm"
+                  className="group inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 no-underline shadow-sm"
                 >
-                  <LogIn className="w-4 h-4 mr-2 text-primary-foreground transition-transform duration-300 group-hover:translate-x-1" />
+                  <LogIn className="w-4 h-4 mr-2 text-primary-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-amber-300" />
                   <span>Sign In</span>
                 </Link>
               )}
+
+              {/* Theme Toggle */}
+              <button
+                onClick={toggleTheme}
+                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
+                aria-label="Toggle theme"
+              >
+                {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+              </button>
             </div>
           </div>
 

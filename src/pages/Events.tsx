@@ -363,6 +363,7 @@ const Events: React.FC = () => {
                         className={`w-full px-4 py-2 border bg-background text-foreground ${
                           errors.name ? 'border-red-500' : 'border-muted-foreground/50'
                         } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                        style={{ backgroundColor: 'hsl(var(--input))', color: 'hsl(var(--foreground))' }}
                       />
                       {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
                     </div>
@@ -381,6 +382,7 @@ const Events: React.FC = () => {
                           className={`w-full px-4 py-2 border bg-background text-foreground ${
                             errors.email ? 'border-red-500' : 'border-muted-foreground/50'
                           } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                          style={{ backgroundColor: 'hsl(var(--input))', color: 'hsl(var(--foreground))' }}
                         />
                         {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email}</p>}
                       </div>
@@ -397,6 +399,7 @@ const Events: React.FC = () => {
                           className={`w-full px-4 py-2 border bg-background text-foreground ${
                             errors.phone ? 'border-red-500' : 'border-muted-foreground/50'
                           } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                          style={{ backgroundColor: 'hsl(var(--input))', color: 'hsl(var(--foreground))' }}
                         />
                         {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
                       </div>
@@ -414,6 +417,7 @@ const Events: React.FC = () => {
                         className={`w-full px-4 py-2 border bg-background text-foreground ${
                           errors.eventType ? 'border-red-500' : 'border-muted-foreground/50'
                         } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                        style={{ backgroundColor: 'hsl(var(--input))', color: 'hsl(var(--foreground))' }}
                       >
                         <option value="">Select an event type</option>
                         {eventTypes.map((event) => (
@@ -437,7 +441,7 @@ const Events: React.FC = () => {
                           minDate={new Date()}
                           dateFormat="yyyy-MM-dd"
                           placeholderText="Select event date"
-                          className={`w-full px-4 py-2 border bg-background text-foreground ${
+                          className={`w-full px-4 py-2 border bg-input text-foreground ${
                             errors.eventDate ? 'border-red-500' : 'border-muted-foreground/50'
                           } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
                           wrapperClassName="w-full"
@@ -458,6 +462,7 @@ const Events: React.FC = () => {
                           className={`w-full px-4 py-2 border bg-background text-foreground ${
                             errors.guestCount ? 'border-red-500' : 'border-muted-foreground/50'
                           } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                          style={{ backgroundColor: 'hsl(var(--input))', color: 'hsl(var(--foreground))' }}
                         />
                         {errors.guestCount && <p className="mt-1 text-sm text-red-600">{errors.guestCount}</p>}
                       </div>
@@ -477,6 +482,7 @@ const Events: React.FC = () => {
                         className={`w-full px-4 py-2 border bg-background text-foreground ${
                           errors.location ? 'border-red-500' : 'border-muted-foreground/50'
                         } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                        style={{ backgroundColor: 'hsl(var(--input))', color: 'hsl(var(--foreground))' }}
                       />
                       {errors.location && <p className="mt-1 text-sm text-red-600">{errors.location}</p>}
                     </div>
@@ -492,7 +498,10 @@ const Events: React.FC = () => {
                         value={formData.message}
                         onChange={handleInputChange}
                         placeholder="Any special requests, dietary restrictions, or additional details..."
-                        className="w-full px-4 py-2 border border-muted-foreground/50 rounded-lg focus:ring-2 focus:ring-ring focus:border-ring bg-background text-foreground"
+                        className={`w-full px-4 py-2 border bg-background text-foreground ${
+                          errors.message ? 'border-red-500' : 'border-muted-foreground/50'
+                        } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                        style={{ backgroundColor: 'hsl(var(--input))', color: 'hsl(var(--foreground))' }}
                       />
                     </div>
 

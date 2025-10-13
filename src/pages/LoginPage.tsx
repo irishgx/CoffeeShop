@@ -165,7 +165,7 @@ const LoginPage: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <LogIn className="h-5 w-5 mr-2 text-primary-foreground transition-transform duration-300 ease-in-out group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" />
+                  <LogIn className="h-5 w-5 mr-2 text-primary-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-amber-300" />
                   <span>Sign In</span>
                 </>
               )}

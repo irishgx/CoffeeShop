@@ -585,9 +585,9 @@ const CustomerCommunication: React.FC = () => {
             <h3 className="text-lg font-semibold text-card-foreground">Campaigns</h3>
             <button
               onClick={() => setIsCreating(true)}
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2 group"
             >
-              <Mail className="h-4 w-4" />
+              <Mail className="h-4 w-4 group-hover:scale-110 group-hover:-translate-y-1 transition-transform duration-300 group-hover:text-amber-300" />
               Create Campaign
             </button>
           </div>
@@ -643,16 +643,16 @@ const CustomerCommunication: React.FC = () => {
                       <div className="flex items-center gap-2">
                         <button 
                           onClick={() => handleEditCampaign(campaign)}
-                          className="p-1 text-blue-600 hover:text-blue-700" 
+                          className="p-1 text-blue-600 hover:text-blue-700 group" 
                           title="Edit"
                         >
-                          <MessageSquare className="h-4 w-4" />
+                          <MessageSquare className="h-4 w-4 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300 group-hover:text-amber-300" />
                         </button>
-                        <button className="p-1 text-green-600 hover:text-green-700" title="Send">
-                          <Send className="h-4 w-4" />
+                        <button className="p-1 text-green-600 hover:text-green-700 group" title="Send">
+                          <Send className="h-4 w-4 group-hover:scale-110 group-hover:-translate-y-1 transition-transform duration-300 group-hover:text-amber-300" />
                         </button>
-                        <button className="p-1 text-purple-600 hover:text-purple-700" title="Analytics">
-                          <Target className="h-4 w-4" />
+                        <button className="p-1 text-purple-600 hover:text-purple-700 group" title="Analytics">
+                          <Target className="h-4 w-4 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 group-hover:text-amber-300" />
                         </button>
                       </div>
                     </td>
@@ -669,8 +669,8 @@ const CustomerCommunication: React.FC = () => {
         <div className="space-y-6">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold text-card-foreground">Push Notifications</h3>
-            <button className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2">
-              <Bell className="h-4 w-4" />
+            <button className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2 group">
+              <Bell className="h-4 w-4 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 group-hover:text-amber-300" />
               Create Notification
             </button>
           </div>
@@ -702,9 +702,9 @@ const CustomerCommunication: React.FC = () => {
             <h3 className="text-lg font-semibold text-card-foreground">Email Templates</h3>
             <button
               onClick={() => setIsCreating(true)}
-              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2 group"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4 group-hover:scale-110 group-hover:rotate-90 transition-transform duration-300 group-hover:text-amber-300" />
               Create Custom Template
             </button>
           </div>
@@ -729,8 +729,8 @@ const CustomerCommunication: React.FC = () => {
                     </div>
                   </div>
                   {template.isCustom && (
-                    <button className="text-red-500 hover:text-red-700 p-1">
-                      <Trash2 className="h-4 w-4" />
+                    <button className="text-red-500 hover:text-red-700 p-1 group">
+                      <Trash2 className="h-4 w-4 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 group-hover:text-amber-300" />
                     </button>
                   )}
                 </div>
@@ -756,13 +756,13 @@ const CustomerCommunication: React.FC = () => {
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleUseTemplate(template)}
-                    className="flex-1 px-3 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm flex items-center justify-center gap-1"
+                    className="flex-1 px-3 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm flex items-center justify-center gap-1 group"
                   >
-                    <Copy className="h-3 w-3" />
+                    <Copy className="h-3 w-3 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 group-hover:text-amber-300" />
                     Use Template
                   </button>
-                  <button className="px-3 py-2 border border-muted-foreground/30 rounded-lg hover:bg-muted transition-colors">
-                    <Eye className="h-4 w-4" />
+                  <button className="px-3 py-2 border border-muted-foreground/30 rounded-lg hover:bg-muted transition-colors group">
+                    <Eye className="h-4 w-4 group-hover:scale-110 group-hover:-translate-y-1 transition-transform duration-300 group-hover:text-amber-300" />
                   </button>
                 </div>
               </div>
@@ -784,23 +784,23 @@ const CustomerCommunication: React.FC = () => {
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setEditorMode('visual')}
-                    className={`px-3 py-1 rounded text-sm ${editorMode === 'visual' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                    className={`px-3 py-1 rounded text-sm group ${editorMode === 'visual' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
                   >
-                    <Type className="h-4 w-4 inline mr-1" />
+                    <Type className="h-4 w-4 inline mr-1 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300 group-hover:text-amber-300" />
                     Visual
                   </button>
                   <button
                     onClick={() => setEditorMode('html')}
-                    className={`px-3 py-1 rounded text-sm ${editorMode === 'html' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                    className={`px-3 py-1 rounded text-sm group ${editorMode === 'html' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
                   >
-                    <Code className="h-4 w-4 inline mr-1" />
+                    <Code className="h-4 w-4 inline mr-1 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 group-hover:text-amber-300" />
                     HTML
                   </button>
                   <button
                     onClick={() => setEditorMode('preview')}
-                    className={`px-3 py-1 rounded text-sm ${editorMode === 'preview' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                    className={`px-3 py-1 rounded text-sm group ${editorMode === 'preview' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
                   >
-                    <Eye className="h-4 w-4 inline mr-1" />
+                    <Eye className="h-4 w-4 inline mr-1 group-hover:scale-110 group-hover:-translate-y-1 transition-transform duration-300 group-hover:text-amber-300" />
                     Preview
                   </button>
                 </div>
@@ -932,31 +932,31 @@ const CustomerCommunication: React.FC = () => {
                   <div className="flex-1 p-6">
                     <div className="h-full flex flex-col">
                       <div className="flex items-center gap-2 mb-4">
-                        <button className="p-2 hover:bg-muted rounded">
-                          <Bold className="h-4 w-4" />
+                        <button className="p-2 hover:bg-muted rounded group">
+                          <Bold className="h-4 w-4 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300 group-hover:text-amber-300" />
                         </button>
-                        <button className="p-2 hover:bg-muted rounded">
-                          <Italic className="h-4 w-4" />
+                        <button className="p-2 hover:bg-muted rounded group">
+                          <Italic className="h-4 w-4 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 group-hover:text-amber-300" />
                         </button>
-                        <button className="p-2 hover:bg-muted rounded">
-                          <Underline className="h-4 w-4" />
-                        </button>
-                        <div className="w-px h-6 bg-muted-foreground/20 mx-2"></div>
-                        <button className="p-2 hover:bg-muted rounded">
-                          <AlignLeft className="h-4 w-4" />
-                        </button>
-                        <button className="p-2 hover:bg-muted rounded">
-                          <AlignCenter className="h-4 w-4" />
-                        </button>
-                        <button className="p-2 hover:bg-muted rounded">
-                          <AlignRight className="h-4 w-4" />
+                        <button className="p-2 hover:bg-muted rounded group">
+                          <Underline className="h-4 w-4 group-hover:scale-110 group-hover:-translate-y-1 transition-transform duration-300 group-hover:text-amber-300" />
                         </button>
                         <div className="w-px h-6 bg-muted-foreground/20 mx-2"></div>
-                        <button className="p-2 hover:bg-muted rounded">
-                          <Link className="h-4 w-4" />
+                        <button className="p-2 hover:bg-muted rounded group">
+                          <AlignLeft className="h-4 w-4 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300 group-hover:text-amber-300" />
                         </button>
-                        <button className="p-2 hover:bg-muted rounded">
-                          <Image className="h-4 w-4" />
+                        <button className="p-2 hover:bg-muted rounded group">
+                          <AlignCenter className="h-4 w-4 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 group-hover:text-amber-300" />
+                        </button>
+                        <button className="p-2 hover:bg-muted rounded group">
+                          <AlignRight className="h-4 w-4 group-hover:scale-110 group-hover:-translate-y-1 transition-transform duration-300 group-hover:text-amber-300" />
+                        </button>
+                        <div className="w-px h-6 bg-muted-foreground/20 mx-2"></div>
+                        <button className="p-2 hover:bg-muted rounded group">
+                          <Link className="h-4 w-4 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300 group-hover:text-amber-300" />
+                        </button>
+                        <button className="p-2 hover:bg-muted rounded group">
+                          <Image className="h-4 w-4 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300 group-hover:text-amber-300" />
                         </button>
                       </div>
                       <textarea
@@ -1008,17 +1008,17 @@ const CustomerCommunication: React.FC = () => {
                 >
                   Cancel
                 </button>
-                <button className="px-4 py-2 border border-muted-foreground/30 rounded-lg hover:bg-muted transition-colors flex items-center gap-2">
-                  <Save className="h-4 w-4" />
+                <button className="px-4 py-2 border border-muted-foreground/30 rounded-lg hover:bg-muted transition-colors flex items-center gap-2 group">
+                  <Save className="h-4 w-4 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-300 group-hover:text-amber-300" />
                   Save Draft
                 </button>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={isEditing ? handleUpdateCampaign : handleCreateCampaign}
-                  className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+                  className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2 group"
                 >
-                  <Send className="h-4 w-4" />
+                  <Send className="h-4 w-4 group-hover:scale-110 group-hover:-translate-y-1 transition-transform duration-300 group-hover:text-amber-300" />
                   {isEditing ? 'Update Campaign' : 'Create Campaign'}
                 </button>
               </div>

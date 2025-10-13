@@ -51,11 +51,11 @@ const Home: React.FC = () => {
       <section id="map" ref={mapRef} className="w-full bg-background py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">Our Location</h2>
-            <p className="text-lg text-gray-600 dark:text-gray-300 mb-6">
+            <h2 className="text-3xl font-bold text-foreground mb-4">Our Location</h2>
+            <p className="text-lg text-muted-foreground mb-6">
               Visit us at our convenient locations. Click 'View on map' to see specific branches.
             </p>
-            <div className="w-full h-72 md:h-96 rounded-lg overflow-hidden shadow-lg mx-auto">
+            <div className="w-full h-72 md:h-96 rounded-lg overflow-hidden shadow-xl mx-auto ring-1 ring-border">
               <iframe
                 title="Coffee Shop Location"
                 width="100%"
@@ -63,7 +63,7 @@ const Home: React.FC = () => {
                 style={{ border: 0 }}
                 allowFullScreen={false}
                 loading="lazy"
-                className="bg-gray-200 dark:bg-gray-700"
+                className="bg-muted"
                 src={mapUrl}
               />
             </div>
@@ -173,8 +173,13 @@ const Home: React.FC = () => {
           <p className="text-lg text-muted-foreground mb-8">Subscribe to our newsletter for the latest updates, special offers, and events</p>
           <form className="max-w-md mx-auto">
             <div className="flex flex-col sm:flex-row gap-3">
-              <input type="email" placeholder="Enter your email" className="flex-1 px-4 py-3 rounded-lg border bg-background focus:ring-2 focus:ring-amber-500 focus:border-transparent" required />
-              <button type="submit" className="group inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300">
+              <input 
+                type="email" 
+                placeholder="Enter your email" 
+                className="flex-1 px-4 py-3 rounded-lg border border-border bg-background text-foreground placeholder:text-muted-foreground focus:ring-2 focus:ring-primary focus:border-primary transition-all duration-200" 
+                required 
+              />
+              <button type="submit" className="group inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300">
                 <span className="flex items-center">
                   <Mail className="mr-2 w-5 h-5 text-primary-foreground transition-transform duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110 group-hover:text-amber-300" aria-hidden="true" style={{ willChange: 'transform' }}
                   />
@@ -189,7 +194,7 @@ const Home: React.FC = () => {
 
       {/* --- Sticky Bottom Action Bar for Mobile --- */}
       {/* This bar is hidden on medium screens and up (md:hidden) */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 p-3 bg-background/80 backdrop-blur-sm border-t md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-50 p-3 bg-background/95 backdrop-blur-md border-t border-border md:hidden shadow-lg">
         <div className="flex justify-around items-center gap-3">
           
           {/* Order Now Button */}
@@ -225,7 +230,7 @@ const Home: React.FC = () => {
             href={`https://maps.google.com/maps?q=${mapCoords.lat},${mapCoords.lng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-3 bg-muted text-muted-foreground rounded-full shadow-md hover:bg-border"
+            className="p-3 bg-muted text-muted-foreground rounded-full shadow-md hover:bg-border hover:text-foreground transition-all duration-200"
             aria-label="Get Directions"
           >
             <MapPin className="h-6 w-6" />

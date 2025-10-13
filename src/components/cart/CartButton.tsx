@@ -15,7 +15,7 @@ const CartButton: React.FC = () => {
       >
         <div className="relative">
           <ShoppingCart
-            className="h-5 w-5 text-gray-900 dark:text-gray-200 transition-all duration-300 ease-in-out will-change-transform group-hover:-rotate-[18deg] group-hover:scale-110"
+            className="h-5 w-5 text-gray-900 dark:text-gray-200 transition-all duration-300 ease-in-out will-change-transform group-hover:scale-110 group-hover:-translate-y-0.5"
             aria-hidden="true"
             style={{ willChange: 'transform' }}
           />
