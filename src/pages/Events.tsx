@@ -1,6 +1,7 @@
-import React, { useReducer } from 'react';
+import React, { useReducer, useState } from 'react';
 import { Star, Users, Heart, Briefcase, Gift, Send } from 'lucide-react';
-import { submitQuoteRequest } from '../components/events/api';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import type { FormData } from '../components/events/api';
 import { quoteStorage } from '../utils/quoteStorage';
 
@@ -70,6 +71,7 @@ const formReducer = (state: FormState, action: FormAction): FormState => {
 const Events: React.FC = () => {
   const [state, dispatch] = useReducer(formReducer, initialFormState);
   const { formData, errors, isSubmitting, submitSuccess } = state;
+  const [selectedDate, setSelectedDate] = useState<Date | null>(null);
 
   const eventTypes: EventType[] = [
     {
@@ -113,8 +115,8 @@ const Events: React.FC = () => {
     else if (!/\S+@\S+\.\S+/.test(formData.email)) newErrors.email = 'Email is invalid';
     if (!formData.phone) newErrors.phone = 'Phone number is required';
     if (!formData.eventType) newErrors.eventType = 'Event type is required';
-    if (!formData.eventDate) newErrors.eventDate = 'Event date is required';
-    else if (new Date(formData.eventDate) < new Date()) newErrors.eventDate = 'Event date must be in the future';
+    if (!selectedDate) newErrors.eventDate = 'Event date is required';
+    else if (selectedDate < new Date()) newErrors.eventDate = 'Event date must be in the future';
     if (!formData.guestCount) newErrors.guestCount = 'Guest count is required';
     else if (isNaN(Number(formData.guestCount)) || Number(formData.guestCount) < 1) newErrors.guestCount = 'Please enter a valid number of guests';
     if (!formData.location) newErrors.location = 'Location is required';
@@ -129,6 +131,16 @@ const Events: React.FC = () => {
 
   const handleEventTypeSelect = (eventTypeId: string) => {
     dispatch({ type: 'SET_FIELD', payload: { field: 'eventType', value: eventTypeId } });
+  };
+
+  const handleDateChange = (date: Date | null) => {
+    setSelectedDate(date);
+    if (date) {
+      const dateString = date.toISOString().split('T')[0];
+      dispatch({ type: 'SET_FIELD', payload: { field: 'eventDate', value: dateString } });
+    } else {
+      dispatch({ type: 'SET_FIELD', payload: { field: 'eventDate', value: '' } });
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -322,7 +334,10 @@ const Events: React.FC = () => {
                     </p>
                     <div className="mt-6">
                       <button
-                        onClick={() => dispatch({ type: 'RESET_FORM' })}
+                        onClick={() => {
+                          dispatch({ type: 'RESET_FORM' });
+                          setSelectedDate(null);
+                        }}
                         className="group inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-lg text-white bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:ring-offset-2 transition-all duration-300 no-underline"
                       >
                         <span className="flex items-center">
@@ -416,16 +431,16 @@ const Events: React.FC = () => {
                         <label htmlFor="eventDate" className="block text-sm font-medium text-muted-foreground mb-1">
                           Event Date *
                         </label>
-                        <input
-                          type="date"
-                          id="eventDate"
-                          name="eventDate"
-                          value={formData.eventDate}
-                          onChange={handleInputChange}
-                          min={new Date().toISOString().split('T')[0]}
+                        <DatePicker
+                          selected={selectedDate}
+                          onChange={handleDateChange}
+                          minDate={new Date()}
+                          dateFormat="yyyy-MM-dd"
+                          placeholderText="Select event date"
                           className={`w-full px-4 py-2 border bg-background text-foreground ${
                             errors.eventDate ? 'border-red-500' : 'border-muted-foreground/50'
                           } rounded-lg focus:ring-2 focus:ring-ring focus:border-ring`}
+                          wrapperClassName="w-full"
                         />
                         {errors.eventDate && <p className="mt-1 text-sm text-red-600">{errors.eventDate}</p>}
                       </div>

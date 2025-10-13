@@ -1,14 +1,18 @@
-// src/pages/OwnerDashboard.tsx
+// src/pages/CompanyDashboard.tsx
 import React, { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Calendar, DollarSign, Users, Coffee, BarChart3, Database, Receipt } from 'lucide-react';
+import { Calendar, DollarSign, Users, Coffee, BarChart3, Database, Receipt, TrendingUp, MessageSquare } from 'lucide-react';
 import EventManagement from '../components/EventManagement';
 import ManageEmployees from '../components/ManageEmployees';
 import { EmployeeSchedule } from '../components/schedule/EmployeeSchedule';
 import { DataManagement } from '../components/DataManagement';
 import InventoryManagement from '../components/InventoryManagement';
 import SalesManagement from '../components/SalesManagement';
+import UnifiedUserManagement from '../components/UnifiedUserManagement';
+import CRMDashboard from '../components/CRMDashboard';
+import CustomerAnalytics from '../components/CustomerAnalytics';
+import CustomerCommunication from '../components/CustomerCommunication';
 import { employeeStorage } from '../utils/jsonStorage';
 import { eventsStorage } from '../utils/eventsStorage';
 import { shiftStorage, getStaffOnDutyCount, getAvailableStaffCount, type Shift } from '../utils/shiftStorage';
@@ -20,7 +24,7 @@ type Employee = {
   firstName: string;
   lastName: string;
   email: string;
-  role: 'owner' | 'manager' | 'barista' | 'casual';
+  role: 'owner' | 'manager' | 'barista' | 'roaster';
   onDuty: boolean;
   color: string;
 };
@@ -71,9 +75,9 @@ const formatTime = (iso: string) => {
   }
 };
 
-const OwnerDashboard: React.FC = () => {
+const CompanyDashboard: React.FC = () => {
   const { state } = useAuth();
-  const [activeTab, setActiveTab] = useState<'overview' | 'events' | 'employees' | 'shifts' | 'inventory' | 'sales' | 'data'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'events' | 'employees' | 'shifts' | 'inventory' | 'sales' | 'users' | 'crm' | 'analytics' | 'communication' | 'data'>('overview');
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [events, setEvents] = useState<CoffeeEvent[]>([]);
   const [shifts, setShifts] = useState<Shift[]>([]);
@@ -214,96 +218,159 @@ const OwnerDashboard: React.FC = () => {
         {/* Tab Navigation */}
         <div className="mb-8">
           <div className="border-b border-border">
-            <nav className="-mb-px flex space-x-8 overflow-x-auto">
+            <nav className="-mb-px flex flex-wrap gap-1 sm:gap-2">
               <button
                 onClick={() => setActiveTab('overview')}
-                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
                   activeTab === 'overview'
                     ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4" />
-                  Dashboard
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Dashboard</span>
+                  <span className="sm:hidden">Dash</span>
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('events')}
-                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
                   activeTab === 'events'
                     ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4" />
-                  Event Management
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Events</span>
+                  <span className="sm:hidden">Events</span>
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('employees')}
-                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
                   activeTab === 'employees'
                     ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <Users className="h-4 w-4" />
-                  Staff Management
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Staff</span>
+                  <span className="sm:hidden">Staff</span>
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('shifts')}
-                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
                   activeTab === 'shifts'
                     ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <Calendar className="h-4 w-4" />
-                  Schedule Management
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Calendar className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Schedule</span>
+                  <span className="sm:hidden">Schedule</span>
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('inventory')}
-                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
                   activeTab === 'inventory'
                     ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <Coffee className="h-4 w-4" />
-                  Stock Management
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Coffee className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Stock</span>
+                  <span className="sm:hidden">Stock</span>
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('sales')}
-                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
                   activeTab === 'sales'
                     ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <Receipt className="h-4 w-4" />
-                  Sales & Revenue
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Receipt className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Sales</span>
+                  <span className="sm:hidden">Sales</span>
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('users')}
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                  activeTab === 'users'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Users & Customers</span>
+                  <span className="sm:hidden">Users</span>
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('crm')}
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                  activeTab === 'crm'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">CRM Dashboard</span>
+                  <span className="sm:hidden">CRM</span>
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('analytics')}
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                  activeTab === 'analytics'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Analytics</span>
+                  <span className="sm:hidden">Analytics</span>
+                </div>
+              </button>
+              <button
+                onClick={() => setActiveTab('communication')}
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                  activeTab === 'communication'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                }`}
+              >
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <MessageSquare className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Communication</span>
+                  <span className="sm:hidden">Comm</span>
                 </div>
               </button>
               <button
                 onClick={() => setActiveTab('data')}
-                className={`py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 whitespace-nowrap ${
+                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
                   activeTab === 'data'
                     ? 'border-primary text-primary'
                     : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <Database className="h-4 w-4" />
-                  Data & Backup
+                <div className="flex items-center gap-1 sm:gap-2">
+                  <Database className="h-3 w-3 sm:h-4 sm:w-4" />
+                  <span className="hidden sm:inline">Data</span>
+                  <span className="sm:hidden">Data</span>
                 </div>
               </button>
             </nav>
@@ -524,6 +591,34 @@ const OwnerDashboard: React.FC = () => {
           </div>
         )}
 
+        {/* Unified User Management Tab */}
+        {activeTab === 'users' && (
+          <div className="space-y-6">
+            <UnifiedUserManagement />
+          </div>
+        )}
+
+        {/* CRM Dashboard Tab */}
+        {activeTab === 'crm' && (
+          <div className="space-y-6">
+            <CRMDashboard />
+          </div>
+        )}
+
+        {/* Customer Analytics Tab */}
+        {activeTab === 'analytics' && (
+          <div className="space-y-6">
+            <CustomerAnalytics />
+          </div>
+        )}
+
+        {/* Customer Communication Tab */}
+        {activeTab === 'communication' && (
+          <div className="space-y-6">
+            <CustomerCommunication />
+          </div>
+        )}
+
         {/* Data Management Tab */}
         {activeTab === 'data' && (
           <div className="space-y-6">
@@ -535,4 +630,4 @@ const OwnerDashboard: React.FC = () => {
   );
 };
 
-export default OwnerDashboard;
+export default CompanyDashboard;

@@ -3,12 +3,28 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useHasRole } from '../../hooks/useHasRole';
-import { Sun, Moon, Menu, X, ShoppingCart, ChevronDown, Coffee, LogIn, LogOut, User, LayoutDashboard, Users } from 'lucide-react';
+import { Sun, Moon, Menu, X, ShoppingCart, ChevronDown, Coffee, LogIn, LogOut, User, LayoutDashboard, Key } from 'lucide-react';
 import CartButton from '../cart/CartButton';
+import PasswordChangeModal from '../PasswordChangeModal';
 
 const capitalizeFirstLetter = (str: string | undefined) => {
   if (!str) return '';
   return str.charAt(0).toUpperCase() + str.slice(1);
+};
+
+const getDisplayName = (user: { firstName?: string; lastName?: string; email?: string } | null | undefined) => {
+  if (!user) return 'User';
+  if (user.firstName && user.lastName) {
+    return `${user.firstName} ${user.lastName}`;
+  }
+  if (user.firstName) {
+    return user.firstName;
+  }
+  if (user.email) {
+    const name = user.email.split('@')[0];
+    return capitalizeFirstLetter(name);
+  }
+  return 'User';
 };
 
 const NavBar = () => {
@@ -20,6 +36,7 @@ const NavBar = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [companyDropdownOpen, setCompanyDropdownOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
 
@@ -166,32 +183,36 @@ const NavBar = () => {
                     aria-expanded={userDropdownOpen}
                   >
                     <User className="h-5 w-5" />
-                    <span className="ml-2 text-sm font-medium hidden lg:block">{capitalizeFirstLetter(authState.user?.username)}</span>
+                    <span className="ml-2 text-sm font-medium hidden lg:block">{getDisplayName(authState.user)}</span>
                     <ChevronDown className={`h-4 w-4 ml-1 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : 'rotate-0'}`} />
                   </button>
                   {userDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95 overflow-hidden">
                       <div className="py-1.5">
                         <div className="px-4 py-2.5 border-b border-border">
-                          <div className="text-sm font-medium text-card-foreground truncate">{capitalizeFirstLetter(authState.user?.username)}</div>
+                          <div className="text-sm font-medium text-card-foreground truncate">{getDisplayName(authState.user)}</div>
                           <div className="text-xs text-muted-foreground">{authState.user?.role}</div>
                         </div>
                         <div className="p-1">
                           {hasOwnerRole && (
-                            <>
-                              <Link to="/owner-dashboard" className={dropdownItemClasses} onClick={() => setUserDropdownOpen(false)}>
-                                <LayoutDashboard className="h-4 w-4 mr-2" /> Owner Dashboard
-                              </Link>
-                              <Link to="/manage-employees" className={dropdownItemClasses} onClick={() => setUserDropdownOpen(false)}>
-                                <Users className="h-4 w-4 mr-2" /> Manage Employees
-                              </Link>
-                            </>
+                            <Link to="/company-dashboard" className={dropdownItemClasses} onClick={() => setUserDropdownOpen(false)}>
+                              <LayoutDashboard className="h-4 w-4 mr-2" /> Company Dashboard
+                            </Link>
                           )}
                           {hasEmployeeRole && !hasOwnerRole && (
                             <Link to="/employee-dashboard" className={dropdownItemClasses} onClick={() => setUserDropdownOpen(false)}>
                               <LayoutDashboard className="h-4 w-4 mr-2" /> Employee Dashboard
                             </Link>
                           )}
+                          <button
+                            onClick={() => {
+                              setPasswordModalOpen(true);
+                              setUserDropdownOpen(false);
+                            }}
+                            className={dropdownItemClasses}
+                          >
+                            <Key className="h-4 w-4 mr-2" /> Change Password
+                          </button>
                         </div>
                         <div className="border-t border-border mt-1 pt-1 p-1">
                           <button onClick={logout} className={`${dropdownItemClasses} w-full`}>
@@ -239,8 +260,8 @@ const NavBar = () => {
               {authState.isAuthenticated ? (
                 <>
                   {hasOwnerRole && (
-                    <Link to="/owner-dashboard" className={mobileLinkClasses(currentPath === '/owner-dashboard')} onClick={() => setMobileMenuOpen(false)}>
-                      <LayoutDashboard className="h-5 w-5 mr-2" /> Owner Dashboard
+                    <Link to="/company-dashboard" className={mobileLinkClasses(currentPath === '/company-dashboard')} onClick={() => setMobileMenuOpen(false)}>
+                      <LayoutDashboard className="h-5 w-5 mr-2" /> Company Dashboard
                     </Link>
                   )}
                   {hasEmployeeRole && !hasOwnerRole && (
@@ -266,6 +287,12 @@ const NavBar = () => {
           </div>
         )}
       </nav>
+
+      {/* Password Change Modal */}
+      <PasswordChangeModal
+        isOpen={passwordModalOpen}
+        onClose={() => setPasswordModalOpen(false)}
+      />
     </header>
   );
 };

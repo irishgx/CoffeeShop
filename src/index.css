@@ -48,6 +48,115 @@
     --ring: 24 95% 57%;
   }
   
+  /* Override border-input in dark theme to be transparent */
+  .dark .border-input {
+    border-color: transparent !important;
+  }
+  
+  /* Override form inputs in dark theme to remove borders */
+  .dark input[type="text"],
+  .dark input[type="email"],
+  .dark input[type="password"],
+  .dark input[type="number"],
+  .dark input[type="tel"],
+  .dark input[type="url"],
+  .dark input[type="search"],
+  .dark input[type="datetime-local"],
+  .dark textarea,
+  .dark select {
+    border-color: transparent !important;
+    border: none !important;
+  }
+  
+  /* Specific override for datetime-local inputs */
+  .dark input[type="datetime-local"] {
+    border: none !important;
+    border-color: transparent !important;
+    outline: none !important;
+  }
+  
+  /* Override any remaining button borders in dark theme */
+  .dark button {
+    border-color: transparent !important;
+  }
+  
+  /* Comprehensive override for all form elements in dark theme */
+  .dark input,
+  .dark textarea,
+  .dark select,
+  .dark button {
+    border: none !important;
+    border-color: transparent !important;
+  }
+  
+  /* Specific override for datetime-local inputs with webkit appearance */
+  .dark input[type="datetime-local"]::-webkit-datetime-edit-text,
+  .dark input[type="datetime-local"]::-webkit-datetime-edit-month-field,
+  .dark input[type="datetime-local"]::-webkit-datetime-edit-day-field,
+  .dark input[type="datetime-local"]::-webkit-datetime-edit-year-field {
+    border: none !important;
+  }
+  
+  /* React DatePicker dark theme styling */
+  .dark .react-datepicker {
+    background: hsl(var(--card)) !important;
+    border: 1px solid hsl(var(--border)) !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06) !important;
+  }
+  
+  .dark .react-datepicker__header {
+    background: hsl(var(--muted)) !important;
+    border-bottom: 1px solid hsl(var(--border)) !important;
+  }
+  
+  .dark .react-datepicker__current-month,
+  .dark .react-datepicker__day-name {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  .dark .react-datepicker__day {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  .dark .react-datepicker__day:hover {
+    background: hsl(var(--muted)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  .dark .react-datepicker__day--selected {
+    background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+  }
+  
+  .dark .react-datepicker__day--today {
+    background: hsl(var(--muted)) !important;
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  .dark .react-datepicker__time-container {
+    background: hsl(var(--card)) !important;
+    border-left: 1px solid hsl(var(--border)) !important;
+  }
+  
+  .dark .react-datepicker__time-list-item {
+    color: hsl(var(--foreground)) !important;
+  }
+  
+  .dark .react-datepicker__time-list-item:hover {
+    background: hsl(var(--muted)) !important;
+  }
+  
+  .dark .react-datepicker__time-list-item--selected {
+    background: hsl(var(--primary)) !important;
+    color: hsl(var(--primary-foreground)) !important;
+  }
+  
+  .dark .react-datepicker__input-container input {
+    background: hsl(var(--background)) !important;
+    color: hsl(var(--foreground)) !important;
+    border: none !important;
+  }
+  
   * {
     border-color: hsl(var(--border));
   }

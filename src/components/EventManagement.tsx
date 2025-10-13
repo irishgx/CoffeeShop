@@ -30,6 +30,7 @@ import { eventsStorage, exportEventsData, importEventsData, type CoffeeEvent } f
 import { quoteStorage, exportQuotesData, importQuotesData, type QuoteRequest } from '../utils/quoteStorage';
 import EventModal from './calendar/EventModal';
 import EventPopover from './calendar/EventPopover';
+import ManualEventForm from './ManualEventForm';
 
 interface EventManagementProps {
   className?: string;
@@ -43,6 +44,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
   const [selectedEvent, setSelectedEvent] = useState<CoffeeEvent | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [isEventsLoading, setIsEventsLoading] = useState(true);
+  const [showManualForm, setShowManualForm] = useState(false);
 
   // Quotes state
   const [quotes, setQuotes] = useState<QuoteRequest[]>([]);
@@ -122,6 +124,17 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
       setSelectedEvent(null);
     } catch (error) {
       console.error('Failed to delete event:', error);
+    }
+  }, [events]);
+
+  const handleManualEventSave = useCallback(async (event: CoffeeEvent) => {
+    try {
+      const updatedEvents = [...events, event];
+      setEvents(updatedEvents);
+      eventsStorage.save(updatedEvents);
+      setShowManualForm(false);
+    } catch (error) {
+      console.error('Failed to save manual event:', error);
     }
   }, [events]);
 
@@ -386,7 +399,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                     />
                   </label>
                   <button
-                    onClick={() => setSelectedEvent({} as CoffeeEvent)}
+                    onClick={() => setShowManualForm(true)}
                     className="group inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 shadow-md"
                   >
                     <Plus className="h-5 w-5 mr-2 text-primary-foreground transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:translate-y-[-1px] group-hover:text-amber-300" />
@@ -805,6 +818,14 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
         />
       )}
 
+      {/* Manual Event Form */}
+      {showManualForm && (
+        <ManualEventForm
+          onClose={() => setShowManualForm(false)}
+          onSave={handleManualEventSave}
+        />
+      )}
+
       {/* Quote Modal - Simple implementation for now */}
       {selectedQuote && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -822,7 +843,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                     type="text"
                     value={selectedQuote.customerName || ''}
                     onChange={(e) => setSelectedQuote({...selectedQuote, customerName: e.target.value})}
-                    className="w-full px-3 py-2 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-2 border-0 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
                   />
                 </div>
                 <div>
@@ -833,7 +854,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                     type="email"
                     value={selectedQuote.email || ''}
                     onChange={(e) => setSelectedQuote({...selectedQuote, email: e.target.value})}
-                    className="w-full px-3 py-2 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-2 border-0 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
                   />
                 </div>
                 <div>
@@ -844,7 +865,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                     type="text"
                     value={selectedQuote.eventType || ''}
                     onChange={(e) => setSelectedQuote({...selectedQuote, eventType: e.target.value})}
-                    className="w-full px-3 py-2 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-2 border-0 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
                   />
                 </div>
                 <div>
@@ -854,7 +875,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                   <select
                     value={selectedQuote.status || 'pending'}
                     onChange={(e) => setSelectedQuote({...selectedQuote, status: e.target.value as QuoteRequest['status']})}
-                    className="w-full px-3 py-2 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
+                    className="w-full px-3 py-2 border-0 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
                   >
                     <option value="pending">Pending</option>
                     <option value="approved">Approved</option>
@@ -865,7 +886,7 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
               <div className="flex justify-end space-x-2 mt-6">
                 <button
                   onClick={() => setSelectedQuote(null)}
-                  className="rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  className="rounded-md bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
                 >
                   Cancel
                 </button>

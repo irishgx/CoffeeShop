@@ -1,13 +1,14 @@
-import { useState, useMemo, Fragment } from 'react';
+import { useState, useMemo, Fragment, useContext } from 'react';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus, User, Pencil, Trash, Calendar, Users, Database } from 'lucide-react';
+import { Plus, User, Pencil, Trash, Calendar, Users, Database, Key, UserPlus } from 'lucide-react';
 import { Transition, Dialog } from '@headlessui/react';
 import { EmployeeSchedule } from './schedule/EmployeeSchedule';
 import { DataManagement } from './DataManagement';
 import { employeeStorage } from '../utils/jsonStorage';
+import { AuthContext } from '../context/AuthContext.def';
 
 // Types
 export type Employee = {
@@ -15,7 +16,7 @@ export type Employee = {
   firstName: string;
   lastName: string;
   email: string;
-  role: 'owner' | 'manager' | 'barista' | 'casual';
+  role: 'owner' | 'manager' | 'barista' | 'roaster';
   onDuty: boolean;
   color: string;
 };
@@ -73,9 +74,29 @@ const employeeSchema = z.object({
   firstName: z.string().min(1, 'First name is required'),
   lastName: z.string().min(1, 'Last name is required'),
   email: z.string().email('Invalid email address'),
-  role: z.enum(['owner', 'manager', 'barista', 'casual']),
+  role: z.enum(['owner', 'manager', 'barista', 'roaster']),
   onDuty: z.boolean(),
   color: z.string().min(1, 'Color is required').default('#FF6B35'),
+  password: z.string().optional(),
+  confirmPassword: z.string().optional(),
+}).refine((data) => {
+  // Only validate password if it's provided
+  if (data.password && data.password.length > 0) {
+    return data.password.length >= 8;
+  }
+  return true;
+}, {
+  message: "Password must be at least 8 characters",
+  path: ["password"]
+}).refine((data) => {
+  // Only validate password match if both are provided
+  if (data.password && data.confirmPassword) {
+    return data.password === data.confirmPassword;
+  }
+  return true;
+}, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"]
 });
 
 type EmployeeFormData = z.infer<typeof employeeSchema>;
@@ -92,76 +113,95 @@ const EmployeeForm = ({
   onCancel: () => void;
   saving: boolean;
 }) => {
+  const { createEmployeeAccount } = useContext(AuthContext)!;
+  const [accountError, setAccountError] = useState<string>('');
+  const [accountSuccess, setAccountSuccess] = useState<string>('');
+  
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors },
-  } = useForm<any>({
+  } = useForm<EmployeeFormData>({
     resolver: zodResolver(employeeSchema),
-    defaultValues: employee || {
+    defaultValues: employee ? {
+      firstName: employee.firstName,
+      lastName: employee.lastName,
+      email: employee.email,
+      role: employee.role,
+      onDuty: employee.onDuty,
+      color: employee.color,
+      password: '',
+      confirmPassword: '',
+    } : {
       firstName: '',
       lastName: '',
       email: '',
-      role: 'casual',
+      role: 'roaster',
       onDuty: false,
       color: '#FF6B35',
+      password: '',
+      confirmPassword: '',
     },
   });
 
+  // Always create account for new employees
+  const createAccount = !employee;
+
   return (
-    <form onSubmit={handleSubmit(onSave)} className="space-y-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <form onSubmit={handleSubmit(onSave)} className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
-          <label className="block text-sm font-medium text-gray-700">First Name</label>
+          <label className="block text-xs font-medium text-gray-700">First Name</label>
           <input
             {...register('firstName')}
-            className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring sm:text-sm"
+            className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring text-sm"
           />
-          {errors.firstName && <p className="mt-1 text-sm text-red-600">{errors.firstName.message}</p>}
+          {errors.firstName && <p className="mt-1 text-xs text-red-600">{errors.firstName.message}</p>}
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Last Name</label>
+          <label className="block text-xs font-medium text-gray-700">Last Name</label>
           <input
             {...register('lastName')}
-            className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring sm:text-sm"
+            className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring text-sm"
           />
-          {errors.lastName && <p className="mt-1 text-sm text-red-600">{errors.lastName.message}</p>}
+          {errors.lastName && <p className="mt-1 text-xs text-red-600">{errors.lastName.message}</p>}
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Email</label>
+        <label className="block text-xs font-medium text-gray-700">Email</label>
         <input
           type="email"
           {...register('email')}
-          className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring sm:text-sm"
+          className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring text-sm"
         />
-        {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>}
+        {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email.message}</p>}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Role</label>
+        <label className="block text-xs font-medium text-gray-700">Role</label>
         <select
           {...register('role')}
-          className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring sm:text-sm"
+          className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring text-sm"
         >
-          <option value="casual">Casual</option>
+          <option value="roaster">Roaster</option>
           <option value="barista">Barista</option>
           <option value="manager">Manager</option>
           <option value="owner">Owner</option>
         </select>
-        {errors.role && <p className="mt-1 text-sm text-red-600">{errors.role.message}</p>}
+        {errors.role && <p className="mt-1 text-xs text-red-600">{errors.role.message}</p>}
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">Employee Color</label>
-        <div className="flex items-center space-x-3">
+        <label className="block text-xs font-medium text-gray-700 mb-2">Employee Color</label>
+        <div className="flex items-center space-x-2">
           <input
             type="color"
             {...register('color')}
             className="h-10 w-16 rounded-lg border border-gray-300 cursor-pointer"
           />
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-1">
             {[
               { name: 'Primary Orange', value: '#FF6B35' },
               { name: 'Blue', value: '#3B82F6' },
@@ -195,10 +235,101 @@ const EmployeeForm = ({
           {...register('onDuty')}
           className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
         />
-        <label className="ml-2 block text-sm text-gray-700">Currently on duty</label>
+        <label className="ml-2 block text-xs text-gray-700">Currently on duty</label>
       </div>
 
-      <div className="flex justify-end space-x-3 pt-4">
+      {!employee && (
+        <>
+          <div className="border-t border-gray-200 pt-3">
+            <div className="flex items-center mb-2">
+              <UserPlus className="h-4 w-4 text-primary mr-2" />
+              <h3 className="text-sm font-medium text-gray-900">Login Account Setup</h3>
+            </div>
+            
+            <div className="space-y-3 bg-blue-50 p-3 rounded border border-blue-200">
+              <div className="flex items-start">
+                <Key className="h-4 w-4 text-blue-500 mr-2 mt-0.5" />
+                <p className="text-xs text-blue-700">
+                  <strong>Required:</strong> All employees need login accounts to access their dashboard and view their schedules.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700">Password</label>
+                  <input
+                    type="password"
+                    {...register('password')}
+                    className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring text-sm"
+                    placeholder="Enter password (min 8 characters)"
+                  />
+                  {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-700">Confirm Password</label>
+                  <input
+                    type="password"
+                    {...register('confirmPassword')}
+                    className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring text-sm"
+                    placeholder="Confirm password"
+                  />
+                  {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>}
+                </div>
+              </div>
+
+              <div className="bg-green-50 p-2 rounded border border-green-200">
+                <p className="text-xs text-green-700">
+                  <strong>Login Instructions:</strong> Employee will log in using their email and password, then be redirected to their dashboard.
+                </p>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      {employee && (
+        <>
+          <div className="border-t border-gray-200 pt-3">
+            <div className="flex items-center mb-2">
+              <Key className="h-4 w-4 text-amber-500 mr-2" />
+              <h3 className="text-sm font-medium text-gray-900">Password Change (Optional)</h3>
+            </div>
+            
+            <div className="space-y-3 bg-amber-50 p-3 rounded border border-amber-200">
+              <p className="text-xs text-amber-700">
+                Leave password fields empty to keep current password unchanged.
+              </p>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-medium text-gray-700">New Password</label>
+                  <input
+                    type="password"
+                    {...register('password')}
+                    className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring text-sm"
+                    placeholder="Enter new password"
+                  />
+                  {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-700">Confirm Password</label>
+                  <input
+                    type="password"
+                    {...register('confirmPassword')}
+                    className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring text-sm"
+                    placeholder="Confirm new password"
+                  />
+                  {errors.confirmPassword && <p className="mt-1 text-xs text-red-600">{errors.confirmPassword.message}</p>}
+                </div>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      <div className="flex justify-end space-x-3 pt-3">
         <button
           type="button"
           onClick={onCancel}
@@ -221,10 +352,13 @@ const EmployeeForm = ({
 // Main ManageEmployees component
 const ManageEmployees = () => {
   const queryClient = useQueryClient();
+  const { createEmployeeAccount, changePassword } = useContext(AuthContext)!;
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
   const [editing, setEditing] = useState<Employee | undefined>(undefined);
-  // Remove tab state since tabs are now in owner dashboard
+  const [accountError, setAccountError] = useState<string>('');
+  const [accountSuccess, setAccountSuccess] = useState<string>('');
+  // Remove tab state since tabs are now in company dashboard
   // const [activeTab, setActiveTab] = useState<'employees' | 'shifts' | 'data'>('employees');
 
   // Query for employees
@@ -287,11 +421,51 @@ const ManageEmployees = () => {
     setEditing(undefined);
   };
 
-  const handleSave = (data: EmployeeFormData) => {
+  const handleSave = async (data: EmployeeFormData) => {
+    setAccountError('');
+    setAccountSuccess('');
+    
     if (editing) {
-      updateMutation.mutate({ id: editing.id, data });
+      try {
+        // If password is provided, update the auth account
+        if (data.password && data.password.length > 0) {
+          await changePassword(data.password, data.password);
+        }
+        
+        // Update the employee record (exclude password fields)
+        const { password, confirmPassword, ...employeeData } = data;
+        updateMutation.mutate({ id: editing.id, data: employeeData });
+        
+        // Show success message
+        if (data.password && data.password.length > 0) {
+          setAccountSuccess(`Employee updated successfully! Password has been changed for ${data.firstName} ${data.lastName}.`);
+        } else {
+          setAccountSuccess(`Employee updated successfully! ${data.firstName} ${data.lastName}'s information has been updated.`);
+        }
+      } catch (error) {
+        setAccountError((error as Error).message);
+        console.error('Employee update failed:', error);
+      }
     } else {
-      createMutation.mutate(data);
+      try {
+        // Always create auth account for new employees
+        await createEmployeeAccount(
+          data.email,
+          data.password,
+          data.role,
+          data.firstName,
+          data.lastName
+        );
+        
+        // Then create the employee record
+        createMutation.mutate(data);
+        
+        // Show success message
+        setAccountSuccess(`Employee account created successfully! ${data.firstName} ${data.lastName} can now log in with their email and password.`);
+      } catch (error) {
+        setAccountError((error as Error).message);
+        console.error('Account creation failed:', error);
+      }
     }
   };
 
@@ -481,7 +655,7 @@ const ManageEmployees = () => {
                 leaveFrom="opacity-100 translate-y-0 sm:scale-100"
                 leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
               >
-                <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-card px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg sm:p-6">
+                <Dialog.Panel className="relative transform overflow-hidden rounded-lg bg-card px-4 pb-4 pt-5 text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-2xl sm:max-h-[90vh] sm:overflow-y-auto sm:p-6">
                   <div>
                     <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                       <User className="h-6 w-6 text-primary" />
@@ -498,6 +672,16 @@ const ManageEmployees = () => {
                     </div>
                   </div>
                   <div className="mt-5 sm:mt-6">
+                    {accountError && (
+                      <div className="mb-4 rounded-md bg-destructive/10 p-3">
+                        <p className="text-sm font-medium text-destructive">{accountError}</p>
+                      </div>
+                    )}
+                    {accountSuccess && (
+                      <div className="mb-4 rounded-md bg-green-50 border border-green-200 p-3">
+                        <p className="text-sm font-medium text-green-800">{accountSuccess}</p>
+                      </div>
+                    )}
                     <EmployeeForm
                       employee={editing}
                       onSave={handleSave}

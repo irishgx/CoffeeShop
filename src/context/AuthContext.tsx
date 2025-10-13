@@ -1,7 +1,7 @@
 // src/context/AuthContext.tsx
 import React, { useReducer, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
-import { loginApi, registerApi, requestPasswordResetApi, resetPasswordApi } from '../api/auth';
+import { loginApi, registerApi, createEmployeeAccountApi, changePasswordApi, requestPasswordResetApi, resetPasswordApi } from '../api/auth';
 
 import type { AuthState, AuthAction } from './AuthContext.def';
 
@@ -50,10 +50,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, []);
 
-  const login = useCallback(async (username: string, password: string, rememberMe: boolean) => {
+  const login = useCallback(async (email: string, password: string, rememberMe: boolean) => {
     dispatch({ type: 'LOGIN_START' });
     try {
-      const user = await loginApi(username, password);
+      const user = await loginApi(email, password);
       if (rememberMe) {
         localStorage.setItem('user', JSON.stringify(user));
       } else {
@@ -65,10 +65,10 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   }, []);
 
-  const register = useCallback(async (username: string, email: string) => {
+  const register = useCallback(async (email: string, password: string, firstName?: string, lastName?: string, phoneNumber?: string) => {
     dispatch({ type: 'LOGIN_START' }); // Use login start for loading state during registration
     try {
-      const user = await registerApi(username, email);
+      const user = await registerApi(email, password, firstName, lastName, phoneNumber);
       // For simplicity, auto-login after registration
       localStorage.setItem('user', JSON.stringify(user));
       dispatch({ type: 'LOGIN_SUCCESS', payload: user });
@@ -76,6 +76,27 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       dispatch({ type: 'LOGIN_FAILURE', payload: (err as Error).message });
     }
   }, []);
+
+  const createEmployeeAccount = useCallback(async (email: string, password: string, role: 'employee' | 'manager' | 'barista' | 'roaster', firstName?: string, lastName?: string) => {
+    try {
+      const user = await createEmployeeAccountApi(email, password, role, firstName, lastName);
+      return user;
+    } catch (err) {
+      throw new Error((err as Error).message);
+    }
+  }, []);
+
+  const changePassword = useCallback(async (currentPassword: string, newPassword: string) => {
+    if (!state.user) {
+      throw new Error('User not authenticated');
+    }
+    try {
+      const message = await changePasswordApi(state.user.email, currentPassword, newPassword);
+      return message;
+    } catch (err) {
+      throw new Error((err as Error).message);
+    }
+  }, [state.user]);
 
   const logout = useCallback(() => {
     localStorage.removeItem('user');
@@ -110,7 +131,7 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   }, []);
 
   return (
-    <AuthContext.Provider value={{ state, dispatch, login, register, logout, requestPasswordReset, resetPassword }}>
+    <AuthContext.Provider value={{ state, dispatch, login, register, createEmployeeAccount, changePassword, logout, requestPasswordReset, resetPassword }}>
       {children}
     </AuthContext.Provider>
   );

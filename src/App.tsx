@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { ParallaxProvider } from 'react-scroll-parallax';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -10,6 +10,8 @@ import Footer from './components/layout/Footer';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 import Cart from './components/cart/Cart';
 import ProtectedRoute from './components/ProtectedRoute';
+import { initializeUserData } from './utils/userMigration';
+import './utils/userDebug'; // Load debug utilities in development
 
 // Create a client
 const queryClient = new QueryClient();
@@ -26,7 +28,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
-const OwnerDashboard = lazy(() => import('./pages/OwnerDashboard'));
+const CompanyDashboard = lazy(() => import('./pages/CompanyDashboard'));
 const EmployeeDashboard = lazy(() => import('./pages/EmployeeDashboard'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ManageEmployees = lazy(() => import('./components/ManageEmployees'));
@@ -46,10 +48,10 @@ const prefetchRoutes = () => {
     import('./pages/RegisterPage'),
     import('./pages/ForgotPasswordPage'),
     import('./pages/ResetPasswordPage'),
-    import('./pages/OwnerDashboard'),
+    import('./pages/CompanyDashboard'),
     import('./pages/EmployeeDashboard'),
     // removed: import('./pages/FullPageLogin'),
-    import('./pages/OwnerDashboard'), // Dashboard placeholder
+    import('./pages/CompanyDashboard'), // Dashboard placeholder
   ];
   
   // Start prefetching all routes
@@ -62,6 +64,11 @@ if (typeof window !== 'undefined') {
 }
 
 const App = () => {
+  // Initialize user data on app startup
+  useEffect(() => {
+    initializeUserData();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
@@ -87,10 +94,10 @@ const App = () => {
                         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                         <Route path="/reset-password" element={<ResetPasswordPage />} />
                         <Route
-                          path="/owner-dashboard"
+                          path="/company-dashboard"
                           element={
                             <ProtectedRoute requiredRole="owner">
-                              <OwnerDashboard />
+                              <CompanyDashboard />
                             </ProtectedRoute>
                           }
                         />
@@ -98,14 +105,14 @@ const App = () => {
                           path="/owner/*"
                           element={
                             <ProtectedRoute requiredRole="owner">
-                              <OwnerDashboard />
+                              <CompanyDashboard />
                             </ProtectedRoute>
                           }
                         />
                         <Route
-                          path="/employee/*"
+                          path="/employee-dashboard"
                           element={
-                            <ProtectedRoute requiredRole={['manager', 'barista', 'casual']}>
+                            <ProtectedRoute requiredRole={['employee', 'manager', 'barista', 'roaster']}>
                               <EmployeeDashboard />
                             </ProtectedRoute>
                           }

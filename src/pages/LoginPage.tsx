@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useForm, type SubmitHandler } from 'react-hook-form';
 import { z } from 'zod';
@@ -9,11 +9,11 @@ import { FloatingInput } from '@/components/ui/FloatingInput';
 import { CheckboxInput } from '@/components/ui/CheckboxInput';
 
 const loginSchema = z.object({
-  username: z.string().min(1, { message: 'Email or username is required' }),
+  email: z.string().email({ message: 'Valid email is required' }),
   password: z.string().min(1, { message: 'Password is required' }),
   rememberMe: z.boolean().default(false)
 }) satisfies z.ZodType<{
-  username: string;
+  email: string;
   password: string;
   rememberMe: boolean;
 }>;
@@ -34,16 +34,32 @@ const LoginPage: React.FC = () => {
 
   const { register, handleSubmit, formState: { errors } } = useForm<LoginFormInputs>({
     resolver: zodResolver(loginSchema) as any, // Type assertion to handle the resolver type
-    defaultValues: { username: '', password: '', rememberMe: false },
+    defaultValues: { email: '', password: '', rememberMe: false },
   });
 
   const from = (location.state as LocationState)?.from?.pathname || '/';
 
+  // Handle redirect after successful login
+  useEffect(() => {
+    if (state.isAuthenticated && state.user) {
+      // Redirect based on user role
+      if (state.user.role === 'customer') {
+        navigate('/menu', { replace: true }); // Redirect customers to order page
+      } else if (state.user.role === 'owner') {
+        navigate('/company-dashboard', { replace: true }); // Redirect owners to dashboard
+      } else if (state.user.role === 'employee' || state.user.role === 'barista' || state.user.role === 'roaster' || state.user.role === 'manager') {
+        navigate('/employee-dashboard', { replace: true }); // Redirect employees to dashboard
+      } else {
+        navigate(from, { replace: true }); // Default redirect
+      }
+    }
+  }, [state.isAuthenticated, state.user, navigate, from]);
+
   const onSubmit: SubmitHandler<LoginFormInputs> = async (data) => {
     setError('');
     try {
-      await login(data.username, data.password, !!data.rememberMe);
-      navigate(from, { replace: true });
+      await login(data.email, data.password, !!data.rememberMe);
+      // The redirect will be handled by the useEffect above
     } catch (err: unknown) {
       if (err instanceof Error) {
         setError(err.message || 'Sign in failed. Check your credentials.');
@@ -101,11 +117,12 @@ const LoginPage: React.FC = () => {
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <FloatingInput
-            label="Email or Username"
-            id="lp-username"
-            autoComplete="username"
-            {...register('username')}
-            error={errors.username}
+            label="Email"
+            id="lp-email"
+            type="email"
+            autoComplete="email"
+            {...register('email')}
+            error={errors.email}
           />
 
           <FloatingInput

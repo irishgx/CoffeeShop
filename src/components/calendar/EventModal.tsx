@@ -3,19 +3,23 @@ import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Calendar as CalendarIcon, Edit, Trash2, Users, X, Clock, MapPin, Send } from 'lucide-react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 import type { EventModalProps, EventFormData } from './types';
 import { eventSchema } from './types';
 
 const EventModal: React.FC<EventModalProps> = ({ event, date, onClose, onSave, onDelete, isOwnerMode }) => {
     const isNew = !event;
     const [isEditing, setIsEditing] = useState(isNew);
+    const [startDate, setStartDate] = useState<Date | null>(null);
+    const [endDate, setEndDate] = useState<Date | null>(null);
 
     const { register, handleSubmit, formState: { errors }, reset } = useForm<EventFormData>({
         resolver: zodResolver(eventSchema),
         defaultValues: {
             title: event?.title || '',
-            start: event ? event.start.substring(0, 16) : (date ? date.toISOString().split('T')[0] + 'T09:00:00' : ''),
-            end: event ? event.end.substring(0, 16) : (date ? date.toISOString().split('T')[0] + 'T10:00:00' : ''),
+            start: event?.start ? event.start.substring(0, 16) : (date ? date.toISOString().split('T')[0] + 'T09:00:00' : ''),
+            end: event?.end ? event.end.substring(0, 16) : (date ? date.toISOString().split('T')[0] + 'T10:00:00' : ''),
             description: event?.description || '',
             isPrivate: event?.isPrivate || false,
             backgroundColor: event?.backgroundColor || 'hsl(var(--primary))',
@@ -25,17 +29,39 @@ const EventModal: React.FC<EventModalProps> = ({ event, date, onClose, onSave, o
     useEffect(() => {
         reset({
             title: event?.title || '',
-            start: event ? event.start.substring(0, 16) : (date ? date.toISOString().split('T')[0] + 'T09:00:00' : ''),
-            end: event ? event.end.substring(0, 16) : (date ? date.toISOString().split('T')[0] + 'T10:00:00' : ''),
+            start: event?.start ? event.start.substring(0, 16) : (date ? date.toISOString().split('T')[0] + 'T09:00:00' : ''),
+            end: event?.end ? event.end.substring(0, 16) : (date ? date.toISOString().split('T')[0] + 'T10:00:00' : ''),
             description: event?.description || '',
             isPrivate: event?.isPrivate || false,
             backgroundColor: event?.backgroundColor || 'hsl(var(--primary))',
         });
         setIsEditing(isNew);
+        
+        // Set date picker values
+        if (event?.start && event?.end) {
+            setStartDate(new Date(event.start));
+            setEndDate(new Date(event.end));
+        } else if (date) {
+            const start = new Date(date);
+            start.setHours(9, 0, 0, 0);
+            const end = new Date(start);
+            end.setHours(10, 0, 0, 0);
+            setStartDate(start);
+            setEndDate(end);
+        }
     }, [event, date, isNew, reset]);
 
     const handleSave = (data: EventFormData) => {
-        onSave({ id: event?.id, ...data });
+        // Get values from date pickers
+        const startValue = startDate ? startDate.toISOString() : '';
+        const endValue = endDate ? endDate.toISOString() : '';
+        
+        onSave({ 
+            id: event?.id, 
+            ...data, 
+            start: startValue,
+            end: endValue
+        });
         onClose();
     };
 
@@ -105,33 +131,60 @@ const EventModal: React.FC<EventModalProps> = ({ event, date, onClose, onSave, o
                 <form onSubmit={handleSubmit(handleSave)} className="space-y-4">
                     <div>
                         <label htmlFor="title" className="block text-sm font-medium text-muted-foreground">Title</label>
-                        <input type="text" id="title" {...register("title")} className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring" />
+                        <input type="text" id="title" {...register("title")} className="mt-1 block w-full rounded-md border-0 bg-background text-foreground shadow-sm focus:ring-ring" />
                         {errors.title && <p className="text-destructive text-sm mt-1">{errors.title.message}</p>}
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
                             <label htmlFor="start" className="block text-sm font-medium text-muted-foreground">Start Time</label>
-                            <input type="datetime-local" id="start" {...register("start")} className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring" />
+                            <DatePicker
+                                selected={startDate}
+                                onChange={(date) => {
+                                    setStartDate(date);
+                                    if (date) {
+                                        const endDate = new Date(date);
+                                        endDate.setHours(date.getHours() + 1);
+                                        setEndDate(endDate);
+                                    }
+                                }}
+                                showTimeSelect
+                                timeFormat="HH:mm"
+                                timeIntervals={15}
+                                dateFormat="yyyy-MM-dd HH:mm"
+                                className="mt-1 block w-full rounded-md border-0 bg-background text-foreground shadow-sm focus:ring-ring"
+                                placeholderText="Select start date and time"
+                            />
                             {errors.start && <p className="text-destructive text-sm mt-1">{errors.start.message}</p>}
                         </div>
                         <div>
                             <label htmlFor="end" className="block text-sm font-medium text-muted-foreground">End Time</label>
-                            <input type="datetime-local" id="end" {...register("end")} className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring" />
+                            <DatePicker
+                                selected={endDate}
+                                onChange={(date) => setEndDate(date)}
+                                showTimeSelect
+                                timeFormat="HH:mm"
+                                timeIntervals={15}
+                                dateFormat="yyyy-MM-dd HH:mm"
+                                className="mt-1 block w-full rounded-md border-0 bg-background text-foreground shadow-sm focus:ring-ring"
+                                placeholderText="Select end date and time"
+                                minDate={startDate || new Date()}
+                            />
                             {errors.end && <p className="text-destructive text-sm mt-1">{errors.end.message}</p>}
                         </div>
                     </div>
+                    
                     <div>
                         <label htmlFor="description" className="block text-sm font-medium text-muted-foreground">Description</label>
-                        <textarea id="description" {...register("description")} rows={3} className="mt-1 block w-full rounded-md border-input bg-background text-foreground shadow-sm focus:border-ring focus:ring-ring"></textarea>
+                        <textarea id="description" {...register("description")} rows={3} className="mt-1 block w-full rounded-md border-0 bg-background text-foreground shadow-sm focus:ring-ring"></textarea>
                     </div>
                     <div className="flex items-center space-x-4 pt-2">
                         <div className="flex items-center">
-                            <input type="checkbox" id="isPrivate" {...register("isPrivate")} className="h-4 w-4 text-primary border-input bg-background rounded focus:ring-ring" />
+                            <input type="checkbox" id="isPrivate" {...register("isPrivate")} className="h-4 w-4 text-primary border-0 bg-background rounded focus:ring-ring" />
                             <label htmlFor="isPrivate" className="ml-2 text-sm font-medium text-muted-foreground">Private Booking</label>
                         </div>
                         <div>
                             <label htmlFor="backgroundColor" className="block text-sm font-medium text-muted-foreground">Color</label>
-                            <input type="color" id="backgroundColor" {...register("backgroundColor")} className="mt-1 h-8 w-16 border-input rounded shadow-sm focus:border-ring focus:ring-ring" />
+                            <input type="color" id="backgroundColor" {...register("backgroundColor")} className="mt-1 h-8 w-16 border-0 rounded shadow-sm focus:ring-ring" />
                         </div>
                     </div>
 

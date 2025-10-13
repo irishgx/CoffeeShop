@@ -1,16 +1,13 @@
 
 // src/api/auth.ts
 import type { User } from '../context/AuthContext.def';
+import { userStorage } from '../utils/userStorage';
 
-interface MockUser extends User {
-  password?: string; // Only for mock purposes, never store in real app
+interface StoredUser extends User {
+  password?: string; // Only for storage purposes, never expose in API responses
+  createdAt: string;
+  updatedAt: string;
 }
-
-const mockUsers: MockUser[] = [
-  { id: '1', username: 'owner', email: 'owner@example.com', role: 'owner', password: 'password' },
-  { id: '2', username: 'employee', email: 'employee@example.com', role: 'employee', password: 'password' },
-  { id: '3', username: 'customer', email: 'customer@example.com', role: 'customer', password: 'password' },
-];
 
 const simulateDelay = (ms: number) => new Promise(res => setTimeout(res, ms));
 
@@ -41,45 +38,96 @@ const resetFailedAttempts = (username: string) => {
   delete lockoutTimes[username];
 };
 
-// --- Mock Auth API Functions ---
-export const loginApi = async (emailOrUsername: string, password: string): Promise<User> => {
+// --- Auth API Functions ---
+export const loginApi = async (email: string, password: string): Promise<User> => {
   await simulateDelay(1000);
-  checkRateLimit(emailOrUsername);
+  checkRateLimit(email);
 
-  const user = mockUsers.find(u => u.username === emailOrUsername || u.email === emailOrUsername);
+  const user = userStorage.findByEmail(email);
 
   if (!user) {
-    recordFailedAttempt(emailOrUsername);
+    recordFailedAttempt(email);
     throw new Error('User not found.');
   }
 
   if (user.password !== password) {
-    recordFailedAttempt(emailOrUsername);
+    recordFailedAttempt(email);
     throw new Error('Incorrect password.');
   }
 
-  resetFailedAttempts(emailOrUsername);
-  return { id: user.id, username: user.username, email: user.email, role: user.role };
+  resetFailedAttempts(email);
+  return { 
+    id: user.id, 
+    username: user.username, 
+    email: user.email, 
+    role: user.role,
+    firstName: user.firstName,
+    lastName: user.lastName,
+    phoneNumber: user.phoneNumber
+  };
 };
 
-export const registerApi = async (username: string, email: string): Promise<User> => {
+export const registerApi = async (email: string, password: string, firstName?: string, lastName?: string, phoneNumber?: string): Promise<User> => {
   await simulateDelay(1000);
 
-  if (mockUsers.some(u => u.username === username)) {
-    throw new Error('Username already taken.');
-  }
-  if (mockUsers.some(u => u.email === email)) {
+  if (userStorage.emailExists(email)) {
     throw new Error('Email already registered.');
   }
 
-  const newUser: MockUser = { id: String(Date.now()), username, email, role: 'customer', password: 'password' }; // Default password for mock
-  mockUsers.push(newUser);
-  return { id: newUser.id, username: newUser.username, email: newUser.email, role: newUser.role };
+  // Generate username from email (part before @)
+  const username = email.split('@')[0];
+  const newUser = userStorage.add({
+    username, 
+    email, 
+    role: 'customer', 
+    password,
+    firstName,
+    lastName,
+    phoneNumber
+  });
+  
+  return { 
+    id: newUser.id, 
+    username: newUser.username, 
+    email: newUser.email, 
+    role: newUser.role,
+    firstName: newUser.firstName,
+    lastName: newUser.lastName,
+    phoneNumber: newUser.phoneNumber
+  };
+};
+
+export const createEmployeeAccountApi = async (email: string, password: string, role: 'employee' | 'manager' | 'barista' | 'roaster', firstName?: string, lastName?: string): Promise<User> => {
+  await simulateDelay(1000);
+
+  if (userStorage.emailExists(email)) {
+    throw new Error('Email already registered.');
+  }
+
+  // Generate username from email (part before @)
+  const username = email.split('@')[0];
+  const newUser = userStorage.add({
+    username,
+    email,
+    role,
+    password,
+    firstName,
+    lastName
+  });
+  
+  return { 
+    id: newUser.id, 
+    username: newUser.username, 
+    email: newUser.email, 
+    role: newUser.role,
+    firstName: newUser.firstName,
+    lastName: newUser.lastName
+  };
 };
 
 export const requestPasswordResetApi = async (email: string): Promise<string> => {
   await simulateDelay(1000);
-  const user = mockUsers.find(u => u.email === email);
+  const user = userStorage.findByEmail(email);
   if (!user) {
     throw new Error('No account found with that email address.');
   }
@@ -90,14 +138,28 @@ export const requestPasswordResetApi = async (email: string): Promise<string> =>
 
 export const resetPasswordApi = async (email: string, token: string, newPassword: string): Promise<string> => {
   await simulateDelay(1000);
-  const user = mockUsers.find(u => u.email === email);
+  const user = userStorage.findByEmail(email);
   if (!user) {
     throw new Error('Invalid email or token.');
   }
   if (token !== '123456') { // Mock token check
     throw new Error('Invalid or expired token.');
   }
-  user.password = newPassword; // Update mock user password
+  userStorage.update(user.id, { password: newPassword });
   console.log(`[MOCK API] Password for ${email} reset successfully.`);
   return 'Password reset successfully.';
+};
+
+export const changePasswordApi = async (email: string, currentPassword: string, newPassword: string): Promise<string> => {
+  await simulateDelay(1000);
+  const user = userStorage.findByEmail(email);
+  if (!user) {
+    throw new Error('User not found.');
+  }
+  if (user.password !== currentPassword) {
+    throw new Error('Current password is incorrect.');
+  }
+  userStorage.update(user.id, { password: newPassword });
+  console.log(`[MOCK API] Password for ${email} changed successfully.`);
+  return 'Password changed successfully.';
 };

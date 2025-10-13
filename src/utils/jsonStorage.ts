@@ -62,7 +62,7 @@ export const employeeStorage = {
         firstName: 'Cara',
         lastName: 'Diaz',
         email: 'cara@example.com',
-        role: 'casual',
+        role: 'roaster',
         onDuty: false,
         color: '#8B5CF6'
       }

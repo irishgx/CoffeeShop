@@ -2,13 +2,16 @@ import { createContext } from 'react';
 import type { Dispatch } from 'react';
 
 // Define User and Role types
-export type UserRole = 'customer' | 'employee' | 'owner' | 'guest' | 'manager' | 'barista' | 'casual';
+export type UserRole = 'customer' | 'employee' | 'owner' | 'guest' | 'manager' | 'barista' | 'roaster';
 
 export interface User {
   id: string;
   username: string;
   email: string;
   role: UserRole;
+  firstName?: string;
+  lastName?: string;
+  phoneNumber?: string;
 }
 
 // Define AuthState
@@ -30,8 +33,10 @@ export type AuthAction =
 
 export interface AuthContextType {
   state: AuthState;
-  login: (username: string, password: string, rememberMe: boolean) => Promise<void>;
-  register: (username: string, email: string, password: string) => Promise<void>;
+  login: (email: string, password: string, rememberMe: boolean) => Promise<void>;
+  register: (email: string, password: string, firstName?: string, lastName?: string, phoneNumber?: string) => Promise<void>;
+  createEmployeeAccount: (email: string, password: string, role: 'employee' | 'manager' | 'barista' | 'roaster', firstName?: string, lastName?: string) => Promise<User>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<string>;
   logout: () => void;
   requestPasswordReset: (email: string) => Promise<string>;
   resetPassword: (email: string, token: string, newPassword: string) => Promise<string>;
