@@ -13,7 +13,7 @@ interface StoredUser extends User {
   updatedAt: string;
 }
 
-type ViewMode = 'all' | 'customers' | 'staff' | 'employees';
+type ViewMode = 'all' | 'customers' | 'staff';
 type SortField = 'name' | 'email' | 'role' | 'createdAt' | 'totalSpent';
 type SortOrder = 'asc' | 'desc';
 
@@ -108,11 +108,6 @@ const UnifiedUserManagement: React.FC = () => {
       case 'staff':
         filtered = filtered.filter(person => 
           ['employee', 'barista', 'roaster', 'manager', 'owner'].includes(person.role)
-        );
-        break;
-      case 'employees':
-        filtered = filtered.filter(person => 
-          ['employee', 'barista', 'roaster', 'manager'].includes(person.role)
         );
         break;
       // 'all' shows everyone
@@ -239,8 +234,7 @@ const UnifiedUserManagement: React.FC = () => {
     const stats = {
       all: allPeople.length,
       customers: allPeople.filter(p => p.role === 'customer').length,
-      staff: allPeople.filter(p => ['employee', 'barista', 'roaster', 'manager', 'owner'].includes(p.role)).length,
-      employees: allPeople.filter(p => ['employee', 'barista', 'roaster', 'manager'].includes(p.role)).length
+      staff: allPeople.filter(p => ['employee', 'barista', 'roaster', 'manager', 'owner'].includes(p.role)).length
     };
     return stats;
   };
@@ -267,8 +261,7 @@ const UnifiedUserManagement: React.FC = () => {
           {[
             { key: 'all', label: 'All Users', count: stats.all },
             { key: 'customers', label: 'Customers', count: stats.customers },
-            { key: 'staff', label: 'Staff', count: stats.staff },
-            { key: 'employees', label: 'Employees', count: stats.employees }
+            { key: 'staff', label: 'Staff', count: stats.staff }
           ].map(({ key, label, count }) => (
             <button
               key={key}
@@ -478,39 +471,6 @@ const UnifiedUserManagement: React.FC = () => {
         )}
       </div>
 
-      {/* Quick Actions */}
-      <div className="bg-card p-6 rounded-lg shadow-md">
-        <h3 className="text-lg font-semibold text-card-foreground mb-4">Quick Actions</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 border border-muted-foreground/20 rounded-lg">
-            <div className="flex items-center gap-3 mb-2">
-              <UserPlus className="h-5 w-5 text-blue-600" />
-              <span className="font-medium">Create Employee</span>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Create new employee accounts with specific roles
-            </p>
-          </div>
-          <div className="p-4 border border-muted-foreground/20 rounded-lg">
-            <div className="flex items-center gap-3 mb-2">
-              <Shield className="h-5 w-5 text-green-600" />
-              <span className="font-medium">Role Management</span>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Convert customers to employees or change user roles
-            </p>
-          </div>
-          <div className="p-4 border border-muted-foreground/20 rounded-lg">
-            <div className="flex items-center gap-3 mb-2">
-              <Users className="h-5 w-5 text-purple-600" />
-              <span className="font-medium">Unified View</span>
-            </div>
-            <p className="text-sm text-muted-foreground">
-              Manage all users, customers, and staff in one place
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };

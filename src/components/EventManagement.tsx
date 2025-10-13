@@ -24,13 +24,18 @@ import {
   Eye,
   Search,
   Briefcase,
-  Gift
+  Gift,
+  Repeat,
+  Filter
 } from 'lucide-react';
 import { eventsStorage, exportEventsData, importEventsData, type CoffeeEvent } from '../utils/eventsStorage';
 import { quoteStorage, exportQuotesData, importQuotesData, type QuoteRequest } from '../utils/quoteStorage';
 import EventModal from './calendar/EventModal';
 import EventPopover from './calendar/EventPopover';
 import ManualEventForm from './ManualEventForm';
+import QuoteModal from './QuoteModal';
+import RecurringEventModal from './RecurringEventModal';
+import AdvancedFilters, { type FilterOptions } from './AdvancedFilters';
 
 interface EventManagementProps {
   className?: string;
@@ -45,6 +50,18 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [isEventsLoading, setIsEventsLoading] = useState(true);
   const [showManualForm, setShowManualForm] = useState(false);
+  const [showRecurringForm, setShowRecurringForm] = useState(false);
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  const [advancedFilters, setAdvancedFilters] = useState<FilterOptions>({
+    searchTerm: '',
+    dateRange: { start: null, end: null },
+    eventTypes: [],
+    status: [],
+    locations: [],
+    customerTypes: [],
+    sortBy: 'date',
+    sortOrder: 'desc'
+  });
 
   // Quotes state
   const [quotes, setQuotes] = useState<QuoteRequest[]>([]);
@@ -135,6 +152,17 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
       setShowManualForm(false);
     } catch (error) {
       console.error('Failed to save manual event:', error);
+    }
+  }, [events]);
+
+  const handleRecurringEventsSave = useCallback(async (newEvents: CoffeeEvent[]) => {
+    try {
+      const updatedEvents = [...events, ...newEvents];
+      setEvents(updatedEvents);
+      eventsStorage.save(updatedEvents);
+      setShowRecurringForm(false);
+    } catch (error) {
+      console.error('Failed to save recurring events:', error);
     }
   }, [events]);
 
@@ -244,6 +272,76 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
       textColor: '#ffffff'
     }));
   }, [events]);
+
+  // Filtered events with advanced filters
+  const filteredEvents = useMemo(() => {
+    let filtered = events;
+    
+    // Search term filter
+    if (advancedFilters.searchTerm) {
+      const searchLower = advancedFilters.searchTerm.toLowerCase();
+      filtered = filtered.filter(event => 
+        event.title.toLowerCase().includes(searchLower) ||
+        event.description?.toLowerCase().includes(searchLower) ||
+        event.location?.toLowerCase().includes(searchLower)
+      );
+    }
+    
+    // Date range filter
+    if (advancedFilters.dateRange.start) {
+      filtered = filtered.filter(event => 
+        new Date(event.start) >= advancedFilters.dateRange.start!
+      );
+    }
+    if (advancedFilters.dateRange.end) {
+      filtered = filtered.filter(event => 
+        new Date(event.start) <= advancedFilters.dateRange.end!
+      );
+    }
+    
+    // Event types filter
+    if (advancedFilters.eventTypes.length > 0) {
+      filtered = filtered.filter(event => 
+        advancedFilters.eventTypes.some(type => 
+          event.title.toLowerCase().includes(type.toLowerCase()) ||
+          event.description?.toLowerCase().includes(type.toLowerCase())
+        )
+      );
+    }
+    
+    // Locations filter
+    if (advancedFilters.locations.length > 0) {
+      filtered = filtered.filter(event => 
+        event.location && advancedFilters.locations.includes(event.location)
+      );
+    }
+    
+    // Sort events
+    filtered.sort((a, b) => {
+      let comparison = 0;
+      
+      switch (advancedFilters.sortBy) {
+        case 'date':
+          comparison = new Date(a.start).getTime() - new Date(b.start).getTime();
+          break;
+        case 'title':
+          comparison = a.title.localeCompare(b.title);
+          break;
+        case 'customer':
+          // For events, we'll use description as a proxy for customer info
+          comparison = (a.description || '').localeCompare(b.description || '');
+          break;
+        case 'status':
+          // Events don't have status, so we'll use a default
+          comparison = 0;
+          break;
+      }
+      
+      return advancedFilters.sortOrder === 'asc' ? comparison : -comparison;
+    });
+    
+    return filtered;
+  }, [events, advancedFilters]);
 
   // Filtered quotes
   const filteredQuotes = useMemo(() => {
@@ -375,6 +473,14 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
       {/* Events Tab Content */}
       {activeSubTab === 'events' && (
         <div className="space-y-6">
+          {/* Advanced Filters */}
+          {showAdvancedFilters && (
+            <AdvancedFilters
+              onFiltersChange={setAdvancedFilters}
+              onClose={() => setShowAdvancedFilters(false)}
+            />
+          )}
+
           {/* Events Calendar */}
           <div className="bg-card rounded-lg shadow-md overflow-hidden">
             <div className="p-4 border-b border-border">
@@ -398,6 +504,20 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                       className="hidden"
                     />
                   </label>
+                  <button
+                    onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+                    className="group inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold text-foreground bg-background border border-muted-foreground/30 hover:bg-muted active:bg-muted/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 shadow-sm"
+                  >
+                    <Filter className="h-5 w-5 mr-2 text-foreground transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:translate-y-[-1px]" />
+                    <span>Filters</span>
+                  </button>
+                  <button
+                    onClick={() => setShowRecurringForm(true)}
+                    className="group inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-semibold text-foreground bg-background border border-muted-foreground/30 hover:bg-muted active:bg-muted/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 shadow-sm"
+                  >
+                    <Repeat className="h-5 w-5 mr-2 text-foreground transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:translate-y-[-1px]" />
+                    <span>Recurring</span>
+                  </button>
                   <button
                     onClick={() => setShowManualForm(true)}
                     className="group inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 shadow-md"
@@ -505,7 +625,37 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                   border-color: hsl(var(--border));
                   font-weight: 600;
                   color: hsl(var(--card-foreground));
-                  padding: 0.75rem 0.5rem;
+                  font-size: 0.875rem;
+                  padding: 0.5rem 0.25rem;
+                }
+                .fc-timegrid-body {
+                  min-height: 700px;
+                }
+                .fc-timegrid-slots {
+                  min-height: 700px;
+                }
+                .fc-timegrid-table {
+                  min-height: 700px;
+                }
+                .fc-timegrid-slot-table {
+                  min-height: 700px;
+                }
+                .fc-timegrid-divider {
+                  border-color: hsl(var(--border));
+                }
+                .fc-timegrid-event {
+                  margin: 1px 2px;
+                }
+                .fc-timegrid-event-harness {
+                  margin: 1px 2px;
+                }
+                .fc-scrollgrid {
+                  border: 1px solid hsl(var(--border));
+                  background-color: hsl(var(--card));
+                  box-shadow: 0 1px 3px 0 hsl(var(--border) / 0.1), 0 1px 2px 0 hsl(var(--border) / 0.06);
+                }
+                .fc-scrollgrid-sync-table {
+                  border: none;
                 }
                 .fc-daygrid-day-number {
                   color: hsl(var(--card-foreground));
@@ -569,7 +719,16 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                   center: 'title',
                   right: 'dayGridMonth,timeGridWeek,timeGridDay'
                 }}
-                events={calendarEvents}
+                events={filteredEvents.map(event => ({
+                  id: event.id,
+                  title: event.title,
+                  start: event.start,
+                  end: event.end,
+                  description: event.description,
+                  backgroundColor: '#f59e0b',
+                  borderColor: '#f59e0b',
+                  textColor: '#ffffff'
+                }))}
                 selectable={true}
                 selectMirror={true}
                 dayMaxEvents={true}
@@ -590,7 +749,12 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                     setSelectedEvent(event);
                   }
                 }}
-                height="auto"
+                height={700}
+                slotMinTime="06:00:00"
+                slotMaxTime="22:00:00"
+                allDaySlot={false}
+                slotLabelInterval="01:00:00"
+                slotDuration="01:00:00"
                 eventDisplay="block"
                 eventTextColor="#ffffff"
                 eventBackgroundColor="#f59e0b"
@@ -601,11 +765,12 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                   week: 'Week',
                   day: 'Day'
                 }}
+                dayHeaderFormat={{
+                  weekday: 'short',
+                  month: 'short',
+                  day: 'numeric'
+                }}
                 nowIndicator={true}
-                dayHeaderFormat={{ weekday: 'short' }}
-                slotMinTime="06:00:00"
-                slotMaxTime="22:00:00"
-                allDaySlot={false}
                 eventTimeFormat={{
                   hour: 'numeric',
                   minute: '2-digit',
@@ -667,7 +832,20 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
                     />
                   </label>
                   <button
-                    onClick={() => setSelectedQuote({} as QuoteRequest)}
+                    onClick={() => setSelectedQuote({
+                      id: '',
+                      customerName: '',
+                      email: '',
+                      phone: '',
+                      eventType: '',
+                      eventDate: '',
+                      guestCount: 0,
+                      location: '',
+                      description: '',
+                      status: 'pending',
+                      createdAt: new Date().toISOString(),
+                      updatedAt: new Date().toISOString()
+                    })}
                     className="group inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 shadow-md"
                   >
                     <Plus className="h-5 w-5 mr-2 text-primary-foreground transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:translate-y-[-1px] group-hover:text-amber-300" />
@@ -826,80 +1004,23 @@ const EventManagement: React.FC<EventManagementProps> = ({ className = '' }) => 
         />
       )}
 
-      {/* Quote Modal - Simple implementation for now */}
+      {/* Recurring Event Form */}
+      {showRecurringForm && (
+        <RecurringEventModal
+          onClose={() => setShowRecurringForm(false)}
+          onSave={handleRecurringEventsSave}
+          baseEvent={selectedEvent || undefined}
+        />
+      )}
+
+      {/* Quote Modal */}
       {selectedQuote && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-card rounded-lg shadow-xl max-w-md w-full mx-4">
-            <div className="p-6">
-              <h3 className="text-lg font-semibold text-card-foreground mb-4">
-                {selectedQuote.id ? 'Edit Quote' : 'Add Quote'}
-              </h3>
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-1">
-                    Customer Name
-                  </label>
-                  <input
-                    type="text"
-                    value={selectedQuote.customerName || ''}
-                    onChange={(e) => setSelectedQuote({...selectedQuote, customerName: e.target.value})}
-                    className="w-full px-3 py-2 border-0 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-1">
-                    Email
-                  </label>
-                  <input
-                    type="email"
-                    value={selectedQuote.email || ''}
-                    onChange={(e) => setSelectedQuote({...selectedQuote, email: e.target.value})}
-                    className="w-full px-3 py-2 border-0 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-1">
-                    Event Type
-                  </label>
-                  <input
-                    type="text"
-                    value={selectedQuote.eventType || ''}
-                    onChange={(e) => setSelectedQuote({...selectedQuote, eventType: e.target.value})}
-                    className="w-full px-3 py-2 border-0 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-1">
-                    Status
-                  </label>
-                  <select
-                    value={selectedQuote.status || 'pending'}
-                    onChange={(e) => setSelectedQuote({...selectedQuote, status: e.target.value as QuoteRequest['status']})}
-                    className="w-full px-3 py-2 border-0 bg-background text-foreground rounded-md shadow-sm focus:ring-2 focus:ring-ring"
-                  >
-                    <option value="pending">Pending</option>
-                    <option value="approved">Approved</option>
-                    <option value="rejected">Rejected</option>
-                  </select>
-                </div>
-              </div>
-              <div className="flex justify-end space-x-2 mt-6">
-                <button
-                  onClick={() => setSelectedQuote(null)}
-                  className="rounded-md bg-background px-4 py-2 text-sm font-medium text-foreground shadow-sm hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={() => handleQuoteSave(selectedQuote)}
-                  className="inline-flex justify-center rounded-md border border-transparent bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
-                >
-                  Save
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        <QuoteModal
+          quote={selectedQuote}
+          onClose={() => setSelectedQuote(null)}
+          onSave={handleQuoteSave}
+          onDelete={handleQuoteDelete}
+        />
       )}
     </div>
   );

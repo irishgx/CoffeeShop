@@ -14,7 +14,40 @@ import {
   Clock,
   CheckCircle,
   AlertCircle,
-  XCircle
+  XCircle,
+  Bold,
+  Italic,
+  Underline,
+  Link,
+  Image,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  List,
+  Type,
+  Palette,
+  Eye,
+  Save,
+  Copy,
+  Trash2,
+  Plus,
+  Minus,
+  Settings,
+  BarChart3,
+  Code,
+  Zap,
+  Star,
+  Heart,
+  Coffee,
+  DollarSign,
+  Percent,
+  Clock3,
+  MapPin as Location,
+  Phone as PhoneIcon,
+  Mail as MailIcon,
+  User,
+  Calendar as CalendarIcon,
+  Gift as GiftIcon
 } from 'lucide-react';
 import { customerStorage } from '../utils/customerStorage';
 import { userStorage } from '../utils/userStorage';
@@ -26,6 +59,8 @@ interface Campaign {
   type: 'email' | 'sms' | 'push';
   subject: string;
   content: string;
+  htmlContent?: string;
+  template?: string;
   targetSegment: string;
   scheduledDate?: string;
   status: 'draft' | 'scheduled' | 'sent' | 'failed';
@@ -33,6 +68,41 @@ interface Campaign {
   sent: number;
   opened: number;
   clicked: number;
+  createdAt: string;
+  personalization?: PersonalizationSettings;
+  design?: DesignSettings;
+}
+
+interface PersonalizationSettings {
+  useFirstName: boolean;
+  useLastName: boolean;
+  useTotalSpent: boolean;
+  useTotalOrders: boolean;
+  useLastOrderDate: boolean;
+  useFavoriteItems: boolean;
+  customFields: { key: string; value: string }[];
+}
+
+interface DesignSettings {
+  backgroundColor: string;
+  textColor: string;
+  primaryColor: string;
+  fontFamily: string;
+  fontSize: number;
+  layout: 'single' | 'two-column' | 'three-column';
+  headerImage?: string;
+  footerText?: string;
+}
+
+interface EmailTemplate {
+  id: string;
+  name: string;
+  category: 'welcome' | 'promotion' | 'event' | 'birthday' | 'reengagement' | 'vip' | 'newsletter';
+  subject: string;
+  htmlContent: string;
+  preview: string;
+  variables: string[];
+  isCustom: boolean;
   createdAt: string;
 }
 
@@ -51,10 +121,33 @@ const CustomerCommunication: React.FC = () => {
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [templates, setTemplates] = useState<EmailTemplate[]>([]);
   const [selectedTab, setSelectedTab] = useState<'campaigns' | 'notifications' | 'templates'>('campaigns');
   const [isCreating, setIsCreating] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editingCampaign, setEditingCampaign] = useState<Campaign | null>(null);
   const [newCampaign, setNewCampaign] = useState<Partial<Campaign>>({});
   const [newNotification, setNewNotification] = useState<Partial<Notification>>({});
+  const [selectedTemplate, setSelectedTemplate] = useState<EmailTemplate | null>(null);
+  const [editorMode, setEditorMode] = useState<'visual' | 'html' | 'preview'>('visual');
+  const [personalization, setPersonalization] = useState<PersonalizationSettings>({
+    useFirstName: true,
+    useLastName: false,
+    useTotalSpent: false,
+    useTotalOrders: false,
+    useLastOrderDate: false,
+    useFavoriteItems: false,
+    customFields: []
+  });
+  const [design, setDesign] = useState<DesignSettings>({
+    backgroundColor: '#ffffff',
+    textColor: '#000000',
+    primaryColor: '#f97316',
+    fontFamily: 'Arial, sans-serif',
+    fontSize: 14,
+    layout: 'single',
+    footerText: 'Thank you for choosing our coffee shop!'
+  });
 
   useEffect(() => {
     loadData();
@@ -73,13 +166,23 @@ const CustomerCommunication: React.FC = () => {
           type: 'email',
           subject: 'Welcome to Our Coffee Shop!',
           content: 'Thank you for joining us. Enjoy 10% off your first order!',
+          htmlContent: '<h1>Welcome to Our Coffee Shop!</h1><p>Thank you for joining us. Enjoy 10% off your first order!</p>',
           targetSegment: 'new',
           status: 'sent',
           recipients: 25,
           sent: 25,
           opened: 20,
           clicked: 15,
-          createdAt: new Date().toISOString()
+          createdAt: new Date().toISOString(),
+          personalization: {
+            useFirstName: true,
+            useLastName: false,
+            useTotalSpent: false,
+            useTotalOrders: false,
+            useLastOrderDate: false,
+            useFavoriteItems: false,
+            customFields: []
+          }
         },
         {
           id: '2',
@@ -87,6 +190,7 @@ const CustomerCommunication: React.FC = () => {
           type: 'email',
           subject: 'Exclusive VIP Offer',
           content: 'As a valued VIP customer, enjoy 20% off your next order!',
+          htmlContent: '<h1>Exclusive VIP Offer</h1><p>As a valued VIP customer, enjoy 20% off your next order!</p>',
           targetSegment: 'vip',
           status: 'scheduled',
           recipients: 12,
@@ -114,6 +218,103 @@ const CustomerCommunication: React.FC = () => {
           message: 'Join us this Friday for live music and special drinks!',
           targetSegment: 'regular',
           status: 'scheduled',
+          createdAt: new Date().toISOString()
+        }
+      ]);
+
+      // Load email templates
+      setTemplates([
+        {
+          id: '1',
+          name: 'Welcome New Customer',
+          category: 'welcome',
+          subject: 'Welcome to {{companyName}}, {{firstName}}!',
+          htmlContent: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff;">
+              <div style="background: #f97316; color: white; padding: 20px; text-align: center;">
+                <h1>Welcome to {{companyName}}!</h1>
+              </div>
+              <div style="padding: 30px;">
+                <h2>Hello {{firstName}},</h2>
+                <p>Thank you for joining our coffee family! We're excited to have you as part of our community.</p>
+                <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                  <h3>🎉 Your Welcome Gift</h3>
+                  <p>Enjoy <strong>10% off</strong> your first order with code: <code>WELCOME10</code></p>
+                </div>
+                <p>Visit us soon and discover our amazing selection of coffee, pastries, and more!</p>
+                <div style="text-align: center; margin: 30px 0;">
+                  <a href="{{websiteUrl}}" style="background: #f97316; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Visit Our Shop</a>
+                </div>
+              </div>
+              <div style="background: #f8f9fa; padding: 20px; text-align: center; color: #666;">
+                <p>{{footerText}}</p>
+              </div>
+            </div>
+          `,
+          preview: 'Welcome email with discount code and company branding',
+          variables: ['firstName', 'companyName', 'websiteUrl', 'footerText'],
+          isCustom: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: '2',
+          name: 'Promotion Sale',
+          category: 'promotion',
+          subject: '🔥 Flash Sale: {{discount}}% Off Everything!',
+          htmlContent: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff;">
+              <div style="background: linear-gradient(135deg, #f97316, #ea580c); color: white; padding: 30px; text-align: center;">
+                <h1>🔥 FLASH SALE</h1>
+                <h2>{{discount}}% OFF EVERYTHING!</h2>
+                <p>Limited time only - {{saleEndDate}}</p>
+              </div>
+              <div style="padding: 30px;">
+                <h3>Don't miss out, {{firstName}}!</h3>
+                <p>This is your chance to stock up on all your favorites at an incredible price.</p>
+                <div style="background: #fef3c7; border-left: 4px solid #f59e0b; padding: 15px; margin: 20px 0;">
+                  <p><strong>Use code:</strong> <code>{{promoCode}}</code></p>
+                  <p><strong>Valid until:</strong> {{saleEndDate}}</p>
+                </div>
+                <div style="text-align: center; margin: 30px 0;">
+                  <a href="{{shopUrl}}" style="background: #f97316; color: white; padding: 15px 30px; text-decoration: none; border-radius: 6px; font-size: 18px;">Shop Now</a>
+                </div>
+              </div>
+            </div>
+          `,
+          preview: 'Flash sale promotion with discount and urgency',
+          variables: ['firstName', 'discount', 'saleEndDate', 'promoCode', 'shopUrl'],
+          isCustom: false,
+          createdAt: new Date().toISOString()
+        },
+        {
+          id: '3',
+          name: 'VIP Exclusive Offer',
+          category: 'vip',
+          subject: 'Exclusive VIP Offer Just for You, {{firstName}}',
+          htmlContent: `
+            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff;">
+              <div style="background: #1f2937; color: #fbbf24; padding: 20px; text-align: center;">
+                <h1>⭐ VIP EXCLUSIVE ⭐</h1>
+              </div>
+              <div style="padding: 30px;">
+                <h2>Dear {{firstName}},</h2>
+                <p>As one of our valued VIP customers, you've spent over ${{totalSpent}} with us! We truly appreciate your loyalty.</p>
+                <div style="background: #fef3c7; border: 2px solid #f59e0b; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center;">
+                  <h3>🎁 Your Exclusive VIP Gift</h3>
+                  <p style="font-size: 24px; margin: 10px 0;"><strong>{{vipDiscount}}% OFF</strong></p>
+                  <p>Plus free shipping on orders over $50</p>
+                  <p><strong>Code:</strong> <code>{{vipCode}}</code></p>
+                </div>
+                <p>This offer is exclusively for our VIP members and expires on {{expiryDate}}.</p>
+                <div style="text-align: center; margin: 30px 0;">
+                  <a href="{{shopUrl}}" style="background: #1f2937; color: #fbbf24; padding: 12px 24px; text-decoration: none; border-radius: 6px;">Claim Your VIP Offer</a>
+                </div>
+              </div>
+            </div>
+          `,
+          preview: 'VIP exclusive offer with personalized spending data',
+          variables: ['firstName', 'totalSpent', 'vipDiscount', 'vipCode', 'expiryDate', 'shopUrl'],
+          isCustom: false,
           createdAt: new Date().toISOString()
         }
       ]);
@@ -179,19 +380,97 @@ const CustomerCommunication: React.FC = () => {
         type: newCampaign.type || 'email',
         subject: newCampaign.subject,
         content: newCampaign.content,
+        htmlContent: newCampaign.htmlContent || newCampaign.content,
+        template: selectedTemplate?.id,
         targetSegment: newCampaign.targetSegment || 'all',
         status: 'draft',
         recipients: getSegmentStats(newCampaign.targetSegment || 'all'),
         sent: 0,
         opened: 0,
         clicked: 0,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        personalization,
+        design
       };
       
       setCampaigns([...campaigns, campaign]);
       setNewCampaign({});
+      setSelectedTemplate(null);
       setIsCreating(false);
     }
+  };
+
+  const handleEditCampaign = (campaign: Campaign) => {
+    setEditingCampaign(campaign);
+    setNewCampaign(campaign);
+    setPersonalization(campaign.personalization || personalization);
+    setDesign(campaign.design || design);
+    setIsEditing(true);
+  };
+
+  const handleUpdateCampaign = () => {
+    if (editingCampaign && newCampaign.name && newCampaign.subject && newCampaign.content) {
+      const updatedCampaign: Campaign = {
+        ...editingCampaign,
+        ...newCampaign,
+        htmlContent: newCampaign.htmlContent || newCampaign.content,
+        personalization,
+        design
+      };
+      
+      setCampaigns(campaigns.map(c => c.id === editingCampaign.id ? updatedCampaign : c));
+      setEditingCampaign(null);
+      setNewCampaign({});
+      setIsEditing(false);
+    }
+  };
+
+  const handleUseTemplate = (template: EmailTemplate) => {
+    setSelectedTemplate(template);
+    setNewCampaign({
+      ...newCampaign,
+      subject: template.subject,
+      content: template.htmlContent,
+      htmlContent: template.htmlContent
+    });
+  };
+
+  const insertPersonalizationVariable = (variable: string) => {
+    const currentContent = newCampaign.content || '';
+    const newContent = currentContent + `{{${variable}}}`;
+    setNewCampaign({ ...newCampaign, content: newContent });
+  };
+
+  const generatePreview = () => {
+    if (!newCampaign.htmlContent) return '';
+    
+    let preview = newCampaign.htmlContent;
+    
+    // Replace common variables with sample data
+    const sampleData = {
+      firstName: 'John',
+      lastName: 'Doe',
+      companyName: 'Coffee Corner',
+      websiteUrl: 'https://coffeecorner.com',
+      shopUrl: 'https://coffeecorner.com/shop',
+      totalSpent: '250',
+      totalOrders: '15',
+      lastOrderDate: '2024-01-15',
+      favoriteItems: 'Cappuccino, Croissant',
+      discount: '20',
+      saleEndDate: 'January 31, 2024',
+      promoCode: 'SAVE20',
+      vipDiscount: '25',
+      vipCode: 'VIP25',
+      expiryDate: 'February 15, 2024',
+      footerText: design.footerText
+    };
+
+    Object.entries(sampleData).forEach(([key, value]) => {
+      preview = preview.replace(new RegExp(`{{${key}}}`, 'g'), value);
+    });
+
+    return preview;
   };
 
   const handleCreateNotification = () => {
@@ -362,7 +641,11 @@ const CustomerCommunication: React.FC = () => {
                     </td>
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
-                        <button className="p-1 text-blue-600 hover:text-blue-700" title="Edit">
+                        <button 
+                          onClick={() => handleEditCampaign(campaign)}
+                          className="p-1 text-blue-600 hover:text-blue-700" 
+                          title="Edit"
+                        >
                           <MessageSquare className="h-4 w-4" />
                         </button>
                         <button className="p-1 text-green-600 hover:text-green-700" title="Send">
@@ -415,95 +698,330 @@ const CustomerCommunication: React.FC = () => {
       {/* Templates Tab */}
       {selectedTab === 'templates' && (
         <div className="space-y-6">
-          <h3 className="text-lg font-semibold text-card-foreground">Email Templates</h3>
+          <div className="flex justify-between items-center">
+            <h3 className="text-lg font-semibold text-card-foreground">Email Templates</h3>
+            <button
+              onClick={() => setIsCreating(true)}
+              className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+            >
+              <Plus className="h-4 w-4" />
+              Create Custom Template
+            </button>
+          </div>
+          
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[
-              { name: 'Welcome Email', type: 'welcome', description: 'For new customers' },
-              { name: 'Promotion Email', type: 'promotion', description: 'For sales and offers' },
-              { name: 'Event Invitation', type: 'event', description: 'For special events' },
-              { name: 'Birthday Email', type: 'birthday', description: 'For customer birthdays' },
-              { name: 'Re-engagement', type: 'reengagement', description: 'For inactive customers' },
-              { name: 'VIP Exclusive', type: 'vip', description: 'For VIP customers' }
-            ].map((template) => (
-              <div key={template.type} className="bg-card p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer">
-                <div className="flex items-center gap-3 mb-2">
-                  <Gift className="h-5 w-5 text-primary" />
-                  <h4 className="font-medium">{template.name}</h4>
+            {templates.map((template) => (
+              <div key={template.id} className="bg-card p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow">
+                <div className="flex items-start justify-between mb-3">
+                  <div className="flex items-center gap-3">
+                    <div className="p-2 bg-primary/10 rounded-lg">
+                      {template.category === 'welcome' && <User className="h-5 w-5 text-primary" />}
+                      {template.category === 'promotion' && <Percent className="h-5 w-5 text-primary" />}
+                      {template.category === 'vip' && <Star className="h-5 w-5 text-primary" />}
+                      {template.category === 'event' && <CalendarIcon className="h-5 w-5 text-primary" />}
+                      {template.category === 'birthday' && <GiftIcon className="h-5 w-5 text-primary" />}
+                      {template.category === 'reengagement' && <Zap className="h-5 w-5 text-primary" />}
+                      {template.category === 'newsletter' && <MailIcon className="h-5 w-5 text-primary" />}
+                    </div>
+                    <div>
+                      <h4 className="font-medium">{template.name}</h4>
+                      <span className="text-xs text-muted-foreground capitalize">{template.category}</span>
+                    </div>
+                  </div>
+                  {template.isCustom && (
+                    <button className="text-red-500 hover:text-red-700 p-1">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  )}
                 </div>
-                <p className="text-sm text-muted-foreground mb-3">{template.description}</p>
-                <button className="text-sm text-primary hover:text-primary/80">Use Template</button>
+                
+                <p className="text-sm text-muted-foreground mb-3">{template.preview}</p>
+                
+                <div className="mb-3">
+                  <p className="text-xs font-medium text-muted-foreground mb-1">Subject:</p>
+                  <p className="text-sm bg-muted/50 p-2 rounded text-foreground">{template.subject}</p>
+                </div>
+                
+                <div className="mb-3">
+                  <p className="text-xs font-medium text-muted-foreground mb-1">Variables:</p>
+                  <div className="flex flex-wrap gap-1">
+                    {template.variables.map((variable) => (
+                      <span key={variable} className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                        {`{{${variable}}}`}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                
+                <div className="flex gap-2">
+                  <button
+                    onClick={() => handleUseTemplate(template)}
+                    className="flex-1 px-3 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm flex items-center justify-center gap-1"
+                  >
+                    <Copy className="h-3 w-3" />
+                    Use Template
+                  </button>
+                  <button className="px-3 py-2 border border-muted-foreground/30 rounded-lg hover:bg-muted transition-colors">
+                    <Eye className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Create Campaign Modal */}
-      {isCreating && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-card p-6 rounded-lg shadow-lg w-full max-w-md mx-4">
-            <h3 className="text-lg font-semibold text-card-foreground mb-4">Create New Campaign</h3>
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Campaign Name</label>
-                <input
-                  type="text"
-                  value={newCampaign.name || ''}
-                  onChange={(e) => setNewCampaign({ ...newCampaign, name: e.target.value })}
-                  className="w-full px-3 py-2 border border-muted-foreground/50 rounded-lg bg-background text-foreground"
-                  placeholder="Enter campaign name"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Subject Line</label>
-                <input
-                  type="text"
-                  value={newCampaign.subject || ''}
-                  onChange={(e) => setNewCampaign({ ...newCampaign, subject: e.target.value })}
-                  className="w-full px-3 py-2 border border-muted-foreground/50 rounded-lg bg-background text-foreground"
-                  placeholder="Enter subject line"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Target Segment</label>
-                <select
-                  value={newCampaign.targetSegment || 'all'}
-                  onChange={(e) => setNewCampaign({ ...newCampaign, targetSegment: e.target.value })}
-                  className="w-full px-3 py-2 border border-muted-foreground/50 rounded-lg bg-background text-foreground"
-                >
-                  <option value="all">All Customers ({getSegmentStats('all')})</option>
-                  <option value="new">New Customers ({getSegmentStats('new')})</option>
-                  <option value="vip">VIP Customers ({getSegmentStats('vip')})</option>
-                  <option value="regular">Regular Customers ({getSegmentStats('regular')})</option>
-                  <option value="at-risk">At-Risk Customers ({getSegmentStats('at-risk')})</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-muted-foreground mb-1">Email Content</label>
-                <textarea
-                  value={newCampaign.content || ''}
-                  onChange={(e) => setNewCampaign({ ...newCampaign, content: e.target.value })}
-                  className="w-full px-3 py-2 border border-muted-foreground/50 rounded-lg bg-background text-foreground h-24"
-                  placeholder="Enter email content"
-                />
+      {/* Create/Edit Campaign Modal */}
+      {(isCreating || isEditing) && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-card rounded-lg shadow-lg w-full max-w-6xl h-[90vh] flex flex-col">
+            {/* Header */}
+            <div className="p-6 border-b border-muted-foreground/20">
+              <div className="flex items-center justify-between">
+                <h3 className="text-xl font-semibold text-card-foreground">
+                  {isEditing ? 'Edit Campaign' : 'Create New Campaign'}
+                </h3>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setEditorMode('visual')}
+                    className={`px-3 py-1 rounded text-sm ${editorMode === 'visual' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                  >
+                    <Type className="h-4 w-4 inline mr-1" />
+                    Visual
+                  </button>
+                  <button
+                    onClick={() => setEditorMode('html')}
+                    className={`px-3 py-1 rounded text-sm ${editorMode === 'html' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                  >
+                    <Code className="h-4 w-4 inline mr-1" />
+                    HTML
+                  </button>
+                  <button
+                    onClick={() => setEditorMode('preview')}
+                    className={`px-3 py-1 rounded text-sm ${editorMode === 'preview' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}
+                  >
+                    <Eye className="h-4 w-4 inline mr-1" />
+                    Preview
+                  </button>
+                </div>
               </div>
             </div>
-            <div className="flex gap-2 mt-6">
-              <button
-                onClick={handleCreateCampaign}
-                className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-              >
-                Create Campaign
-              </button>
-              <button
-                onClick={() => {
-                  setIsCreating(false);
-                  setNewCampaign({});
-                }}
-                className="flex-1 px-4 py-2 border border-muted-foreground/50 rounded-lg hover:bg-muted transition-colors"
-              >
-                Cancel
-              </button>
+
+            <div className="flex-1 flex min-h-0">
+              {/* Left Panel - Campaign Settings */}
+              <div className="w-1/3 border-r border-muted-foreground/20 p-6 overflow-y-auto">
+                <div className="space-y-6">
+                  {/* Basic Settings */}
+                  <div>
+                    <h4 className="font-medium text-card-foreground mb-3">Campaign Settings</h4>
+                    <div className="space-y-4">
+                      <div>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Campaign Name</label>
+                        <input
+                          type="text"
+                          value={newCampaign.name || ''}
+                          onChange={(e) => setNewCampaign({ ...newCampaign, name: e.target.value })}
+                          className="w-full px-3 py-2 border border-muted-foreground/30 rounded-lg bg-background text-foreground"
+                          placeholder="Enter campaign name"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Subject Line</label>
+                        <input
+                          type="text"
+                          value={newCampaign.subject || ''}
+                          onChange={(e) => setNewCampaign({ ...newCampaign, subject: e.target.value })}
+                          className="w-full px-3 py-2 border border-muted-foreground/30 rounded-lg bg-background text-foreground"
+                          placeholder="Enter subject line"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Target Segment</label>
+                        <select
+                          value={newCampaign.targetSegment || 'all'}
+                          onChange={(e) => setNewCampaign({ ...newCampaign, targetSegment: e.target.value })}
+                          className="w-full px-3 py-2 border border-muted-foreground/30 rounded-lg bg-background text-foreground"
+                        >
+                          <option value="all">All Customers ({getSegmentStats('all')})</option>
+                          <option value="new">New Customers ({getSegmentStats('new')})</option>
+                          <option value="vip">VIP Customers ({getSegmentStats('vip')})</option>
+                          <option value="regular">Regular Customers ({getSegmentStats('regular')})</option>
+                          <option value="at-risk">At-Risk Customers ({getSegmentStats('at-risk')})</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Personalization */}
+                  <div>
+                    <h4 className="font-medium text-card-foreground mb-3">Personalization</h4>
+                    <div className="space-y-3">
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={personalization.useFirstName}
+                          onChange={(e) => setPersonalization({ ...personalization, useFirstName: e.target.checked })}
+                          className="rounded"
+                        />
+                        <span className="text-sm">Use First Name</span>
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={personalization.useLastName}
+                          onChange={(e) => setPersonalization({ ...personalization, useLastName: e.target.checked })}
+                          className="rounded"
+                        />
+                        <span className="text-sm">Use Last Name</span>
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={personalization.useTotalSpent}
+                          onChange={(e) => setPersonalization({ ...personalization, useTotalSpent: e.target.checked })}
+                          className="rounded"
+                        />
+                        <span className="text-sm">Use Total Spent</span>
+                      </label>
+                      <label className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={personalization.useTotalOrders}
+                          onChange={(e) => setPersonalization({ ...personalization, useTotalOrders: e.target.checked })}
+                          className="rounded"
+                        />
+                        <span className="text-sm">Use Total Orders</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Design Settings */}
+                  <div>
+                    <h4 className="font-medium text-card-foreground mb-3">Design</h4>
+                    <div className="space-y-3">
+                      <div>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Primary Color</label>
+                        <input
+                          type="color"
+                          value={design.primaryColor}
+                          onChange={(e) => setDesign({ ...design, primaryColor: e.target.value })}
+                          className="w-full h-10 border border-muted-foreground/30 rounded-lg"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-muted-foreground mb-1">Font Family</label>
+                        <select
+                          value={design.fontFamily}
+                          onChange={(e) => setDesign({ ...design, fontFamily: e.target.value })}
+                          className="w-full px-3 py-2 border border-muted-foreground/30 rounded-lg bg-background text-foreground"
+                        >
+                          <option value="Arial, sans-serif">Arial</option>
+                          <option value="Georgia, serif">Georgia</option>
+                          <option value="Helvetica, sans-serif">Helvetica</option>
+                          <option value="Times New Roman, serif">Times New Roman</option>
+                        </select>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Panel - Email Editor */}
+              <div className="flex-1 flex flex-col min-h-0">
+                {editorMode === 'visual' && (
+                  <div className="flex-1 p-6">
+                    <div className="h-full flex flex-col">
+                      <div className="flex items-center gap-2 mb-4">
+                        <button className="p-2 hover:bg-muted rounded">
+                          <Bold className="h-4 w-4" />
+                        </button>
+                        <button className="p-2 hover:bg-muted rounded">
+                          <Italic className="h-4 w-4" />
+                        </button>
+                        <button className="p-2 hover:bg-muted rounded">
+                          <Underline className="h-4 w-4" />
+                        </button>
+                        <div className="w-px h-6 bg-muted-foreground/20 mx-2"></div>
+                        <button className="p-2 hover:bg-muted rounded">
+                          <AlignLeft className="h-4 w-4" />
+                        </button>
+                        <button className="p-2 hover:bg-muted rounded">
+                          <AlignCenter className="h-4 w-4" />
+                        </button>
+                        <button className="p-2 hover:bg-muted rounded">
+                          <AlignRight className="h-4 w-4" />
+                        </button>
+                        <div className="w-px h-6 bg-muted-foreground/20 mx-2"></div>
+                        <button className="p-2 hover:bg-muted rounded">
+                          <Link className="h-4 w-4" />
+                        </button>
+                        <button className="p-2 hover:bg-muted rounded">
+                          <Image className="h-4 w-4" />
+                        </button>
+                      </div>
+                      <textarea
+                        value={newCampaign.content || ''}
+                        onChange={(e) => setNewCampaign({ ...newCampaign, content: e.target.value, htmlContent: e.target.value })}
+                        className="flex-1 w-full px-4 py-3 border border-muted-foreground/30 rounded-lg bg-background text-foreground resize-none"
+                        placeholder="Start writing your email content here..."
+                        style={{ fontFamily: design.fontFamily, fontSize: `${design.fontSize}px` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {editorMode === 'html' && (
+                  <div className="flex-1 p-6">
+                    <textarea
+                      value={newCampaign.htmlContent || ''}
+                      onChange={(e) => setNewCampaign({ ...newCampaign, htmlContent: e.target.value })}
+                      className="w-full h-full px-4 py-3 border border-muted-foreground/30 rounded-lg bg-background text-foreground font-mono text-sm resize-none"
+                      placeholder="Enter HTML content here..."
+                    />
+                  </div>
+                )}
+
+                {editorMode === 'preview' && (
+                  <div className="flex-1 p-6 overflow-y-auto">
+                    <div className="max-w-2xl mx-auto">
+                      <div 
+                        className="border border-muted-foreground/20 rounded-lg overflow-hidden"
+                        dangerouslySetInnerHTML={{ __html: generatePreview() }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer */}
+            <div className="p-6 border-t border-muted-foreground/20 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => {
+                    setIsCreating(false);
+                    setIsEditing(false);
+                    setNewCampaign({});
+                    setSelectedTemplate(null);
+                  }}
+                  className="px-4 py-2 border border-muted-foreground/30 rounded-lg hover:bg-muted transition-colors"
+                >
+                  Cancel
+                </button>
+                <button className="px-4 py-2 border border-muted-foreground/30 rounded-lg hover:bg-muted transition-colors flex items-center gap-2">
+                  <Save className="h-4 w-4" />
+                  Save Draft
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={isEditing ? handleUpdateCampaign : handleCreateCampaign}
+                  className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors flex items-center gap-2"
+                >
+                  <Send className="h-4 w-4" />
+                  {isEditing ? 'Update Campaign' : 'Create Campaign'}
+                </button>
+              </div>
             </div>
           </div>
         </div>

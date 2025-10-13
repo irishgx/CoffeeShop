@@ -13,6 +13,16 @@ export interface CoffeeEvent {
   description: string;
   isPrivate: boolean;
   backgroundColor?: string;
+  isRecurring?: boolean;
+  recurringPattern?: {
+    type: 'daily' | 'weekly' | 'monthly';
+    interval: number;
+    daysOfWeek?: number[];
+    endType: 'never' | 'count' | 'date';
+    endCount?: number;
+    endDate?: string;
+  };
+  location?: string;
 }
 
 /**
