@@ -10,6 +10,7 @@ import Footer from './components/layout/Footer';
 import LoadingSpinner from './components/ui/LoadingSpinner';
 import Cart from './components/cart/Cart';
 import ProtectedRoute from './components/ProtectedRoute';
+import ErrorBoundary from './components/ErrorBoundary';
 import { initializeUserData } from './utils/userMigration';
 import './utils/userDebug'; // Load debug utilities in development
 
@@ -28,7 +29,7 @@ const NotFound = lazy(() => import('./pages/NotFound'));
 const RegisterPage = lazy(() => import('./pages/RegisterPage'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
 const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
-const CompanyDashboard = lazy(() => import('./pages/CompanyDashboard'));
+const CompanyDashboard = lazy(() => import('./pages/Dashboard'));
 const EmployeeDashboard = lazy(() => import('./pages/EmployeeDashboard'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
 const ManageEmployees = lazy(() => import('./components/ManageEmployees'));
@@ -48,10 +49,9 @@ const prefetchRoutes = () => {
     import('./pages/RegisterPage'),
     import('./pages/ForgotPasswordPage'),
     import('./pages/ResetPasswordPage'),
-    import('./pages/CompanyDashboard'),
+    import('./pages/Dashboard'),
     import('./pages/EmployeeDashboard'),
     // removed: import('./pages/FullPageLogin'),
-    import('./pages/CompanyDashboard'), // Dashboard placeholder
   ];
   
   // Start prefetching all routes
@@ -59,9 +59,10 @@ const prefetchRoutes = () => {
 };
 
 // Start prefetching after the initial render
-if (typeof window !== 'undefined') {
-  setTimeout(prefetchRoutes, 2000);
-}
+// Temporarily disabled to debug loading issues
+// if (typeof window !== 'undefined') {
+//   setTimeout(prefetchRoutes, 2000);
+// }
 
 const App = () => {
   // Initialize user data on app startup
@@ -97,7 +98,9 @@ const App = () => {
                           path="/company-dashboard"
                           element={
                             <ProtectedRoute requiredRole="owner">
-                              <CompanyDashboard />
+                              <ErrorBoundary>
+                                <CompanyDashboard />
+                              </ErrorBoundary>
                             </ProtectedRoute>
                           }
                         />
@@ -105,7 +108,9 @@ const App = () => {
                           path="/owner/*"
                           element={
                             <ProtectedRoute requiredRole="owner">
-                              <CompanyDashboard />
+                              <ErrorBoundary>
+                                <CompanyDashboard />
+                              </ErrorBoundary>
                             </ProtectedRoute>
                           }
                         />

@@ -18,9 +18,12 @@ import POSDashboard from '../components/POSDashboard';
 import NotificationSystem from '../components/NotificationSystem';
 import { employeeStorage } from '../utils/jsonStorage';
 import { eventsStorage } from '../utils/eventsStorage';
-import { shiftStorage, getStaffOnDutyCount, getAvailableStaffCount, type Shift } from '../utils/shiftStorage';
+import { getTimeAgo } from '../utils/time';
+import { shiftStorage, getStaffOnDutyCount, getAvailableStaffCount } from '../utils/shiftStorage';
+import type { Shift } from '../utils/shiftStorage';
 import { inventoryStorage, getLowStockCount, type InventoryItem } from '../utils/inventoryStorage';
 import { salesStorage, type Sale } from '../utils/salesStorage';
+import { customerStorage } from '../utils/customerStorage';
 
 type Employee = {
   id: string;
@@ -172,8 +175,8 @@ const CompanyDashboard: React.FC = () => {
     const staffChange = availableStaff > 0 ? `${availableStaff} available` : 'All staff busy';
     
     // Calculate revenue from real sales data
-    const todayRevenue = salesStorage.getTodaysRevenue();
-    const revenueChangeData = salesStorage.getRevenueChange();
+    const todayRevenue = salesStorage.getTodaysRevenue() || 0;
+    const revenueChangeData = salesStorage.getRevenueChange() || { percentage: 0 };
     const todayRevenueFormatted = `$${todayRevenue.toFixed(0)}`;
     const revenueChange = revenueChangeData.percentage >= 0 
       ? `+${revenueChangeData.percentage.toFixed(0)}%` 
@@ -183,11 +186,33 @@ const CompanyDashboard: React.FC = () => {
     const lowStockItems = getLowStockCount(inventory);
     const inventoryChange = lowStockItems > 0 ? 'Check inventory' : 'All stocked';
     
+    // Calculate CRM metrics
+    const allCustomers = customerStorage.load() || [];
+    const activeCustomers = allCustomers.filter(customer => customer && customer.status === 'active').length;
+    const newCustomersThisMonth = allCustomers.filter(customer => {
+      if (!customer || !customer.registrationDate) return false;
+      const customerDate = new Date(customer.registrationDate);
+      const now = new Date();
+      return customerDate.getMonth() === now.getMonth() && customerDate.getFullYear() === now.getFullYear();
+    }).length;
+    
+    // Calculate POS metrics
+    const todaySales = sales.filter(sale => {
+      if (!sale || !sale.timestamp) return false;
+      const saleDate = new Date(sale.timestamp);
+      const today = new Date();
+      return saleDate.toDateString() === today.toDateString();
+    });
+    const todayTransactions = todaySales.length;
+    const avgOrderValue = todayTransactions > 0 ? todayRevenue / todayTransactions : 0;
+    
     return [
       { name: "Today's Revenue", value: todayRevenueFormatted, icon: DollarSign, change: revenueChange, changeType: revenueChangeData.percentage >= 0 ? 'increase' : 'decrease' },
       { name: 'Active Events', value: activeEventsCount.toString(), icon: Calendar, change: eventsChange, changeType: 'increase' },
       { name: 'Staff On Duty', value: `${staffOnDuty}/${totalEmployees}`, icon: Users, change: staffChange, changeType: 'neutral' },
       { name: 'Low Stock Items', value: lowStockItems.toString(), icon: Coffee, change: inventoryChange, changeType: 'decrease' },
+      { name: 'Active Customers', value: activeCustomers.toString(), icon: Users, change: `+${newCustomersThisMonth} this month`, changeType: 'increase' },
+      { name: 'Today\'s Orders', value: todayTransactions.toString(), icon: Receipt, change: `$${avgOrderValue.toFixed(0)} avg`, changeType: 'neutral' },
     ];
   }, [events, employees, shifts, inventory, sales]);
 
@@ -203,6 +228,57 @@ const CompanyDashboard: React.FC = () => {
       .sort((a, b) => new Date(b.dateISO).getTime() - new Date(a.dateISO).getTime())
       .slice(0, 5); // Show only the 5 most recent events
   }, [events]);
+
+  // Generate dynamic recent activity from real data
+  const recentActivity = useMemo(() => {
+    const activities = [];
+    
+    // Add recent sales
+    const recentSales = sales
+      .filter(sale => sale && sale.total !== undefined && sale.timestamp)
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      .slice(0, 3)
+      .map(sale => ({
+        id: `sale-${sale.id}`,
+        type: 'sale',
+        content: `New sale: $${(sale.total || 0).toFixed(2)}`,
+        time: getTimeAgo(new Date(sale.timestamp)),
+        timestamp: new Date(sale.timestamp)
+      }));
+    
+    // Add recent events
+    const recentEventActivities = events
+      .filter(event => event && event.start && event.title)
+      .sort((a, b) => new Date(b.start).getTime() - new Date(a.start).getTime())
+      .slice(0, 2)
+      .map(event => ({
+        id: `event-${event.id}`,
+        type: 'event',
+        content: `Event: ${event.title}`,
+        time: getTimeAgo(new Date(event.start)),
+        timestamp: new Date(event.start)
+      }));
+    
+    // Add low stock alerts
+    const lowStockItems = inventory
+      .filter(item => item && item.quantity !== undefined && item.minQuantity !== undefined && item.name)
+      .filter(item => item.quantity <= item.minQuantity);
+    const lowStockActivities = lowStockItems.slice(0, 2).map(item => ({
+      id: `inventory-${item.id}`,
+      type: 'inventory',
+      content: `Low stock: ${item.name}`,
+      time: 'Just now',
+      timestamp: new Date()
+    }));
+    
+    // Combine and sort all activities
+    activities.push(...recentSales, ...recentEventActivities, ...lowStockActivities);
+    
+    return activities
+      .sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime())
+      .slice(0, 5);
+  }, [sales, events, inventory]);
+
 
 
   // Example: friendly fallback for username display
@@ -429,45 +505,93 @@ const CompanyDashboard: React.FC = () => {
         {activeTab === 'overview' && (
           <>
             {/* Metrics Grid */}
-            <div className="grid grid-cols-1 gap-5 mt-6 sm:grid-cols-2 lg:grid-cols-4" aria-hidden={!!state?.isLoading}>
+            <div className="grid grid-cols-1 gap-4 mt-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6" aria-hidden={!!state?.isLoading}>
               {metrics.map((item) => {
                 const Icon = item.icon;
                 return (
                   <div key={item.name} className="bg-card overflow-hidden shadow-md rounded-lg" role="region" aria-label={item.name}>
-                    <div className="p-5">
-                      <div className="flex items-center">
-                        <div className="flex-shrink-0">
-                          <Icon className="h-6 w-6 text-muted-foreground" aria-hidden={true} />
+                    <div className="p-4">
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1 min-w-0">
+                          <dt className="text-xs font-medium text-muted-foreground truncate mb-1">
+                            {item.name}
+                          </dt>
+                          <dd className="text-xl font-bold text-card-foreground truncate">
+                            {item.value}
+                          </dd>
+                          {item.change && (
+                            <div
+                              className={`text-xs font-medium mt-1 ${
+                                item.changeType === 'increase'
+                                  ? 'text-green-500'
+                                  : item.changeType === 'decrease'
+                                  ? 'text-red-500'
+                                  : 'text-muted-foreground'
+                              }`}
+                            >
+                              {item.change}
+                            </div>
+                          )}
                         </div>
-                        <div className="ml-5 w-0 flex-1">
-                          <dl>
-                            <dt className="text-sm font-medium text-muted-foreground truncate">
-                              {item.name}
-                            </dt>
-                            <dd className="flex items-baseline">
-                              <div className="text-2xl font-semibold text-card-foreground">
-                                {item.value}
-                              </div>
-                              <div
-                                className={`ml-2 flex items-baseline text-sm font-semibold ${
-                                  item.changeType === 'increase'
-                                    ? 'text-green-500'
-                                    : item.changeType === 'decrease'
-                                    ? 'text-red-500'
-                                    : 'text-muted-foreground'
-                                }`}
-                                aria-hidden={item.changeType === 'neutral'}
-                              >
-                                {item.change}
-                              </div>
-                            </dd>
-                          </dl>
+                        <div className="flex-shrink-0 ml-2">
+                          <Icon className="h-5 w-5 text-muted-foreground" aria-hidden={true} />
                         </div>
                       </div>
                     </div>
                   </div>
                 );
               })}
+            </div>
+
+            {/* Quick Actions */}
+            <div className="mt-8">
+              <div className="bg-card shadow-md rounded-lg p-6">
+                <h3 className="text-lg font-semibold text-card-foreground mb-6">Quick Actions</h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                  <button
+                    onClick={() => { setActiveTab('operations'); setActiveSubTab('events'); }}
+                    className="flex flex-col items-center p-4 border border-muted-foreground/20 rounded-lg hover:bg-muted/50 hover:border-blue-500/30 transition-all duration-200 group min-h-[80px]"
+                  >
+                    <Calendar className="h-6 w-6 text-blue-600 mb-2 group-hover:scale-110 transition-transform" />
+                    <span className="text-sm font-medium text-center text-card-foreground group-hover:text-blue-600 transition-colors">Add Event</span>
+                  </button>
+                  <button
+                    onClick={() => { setActiveTab('pos'); setActiveSubTab('pos-system'); }}
+                    className="flex flex-col items-center p-4 border border-muted-foreground/20 rounded-lg hover:bg-muted/50 hover:border-green-500/30 transition-all duration-200 group min-h-[80px]"
+                  >
+                    <ShoppingCart className="h-6 w-6 text-green-600 mb-2 group-hover:scale-110 transition-transform" />
+                    <span className="text-sm font-medium text-center text-card-foreground group-hover:text-green-600 transition-colors">New Sale</span>
+                  </button>
+                  <button
+                    onClick={() => { setActiveTab('customers'); setActiveSubTab('users'); }}
+                    className="flex flex-col items-center p-4 border border-muted-foreground/20 rounded-lg hover:bg-muted/50 hover:border-purple-500/30 transition-all duration-200 group min-h-[80px]"
+                  >
+                    <Users className="h-6 w-6 text-purple-600 mb-2 group-hover:scale-110 transition-transform" />
+                    <span className="text-sm font-medium text-center text-card-foreground group-hover:text-purple-600 transition-colors">Add Customer</span>
+                  </button>
+                  <button
+                    onClick={() => { setActiveTab('operations'); setActiveSubTab('inventory'); }}
+                    className="flex flex-col items-center p-4 border border-muted-foreground/20 rounded-lg hover:bg-muted/50 hover:border-orange-500/30 transition-all duration-200 group min-h-[80px]"
+                  >
+                    <Coffee className="h-6 w-6 text-orange-600 mb-2 group-hover:scale-110 transition-transform" />
+                    <span className="text-sm font-medium text-center text-card-foreground group-hover:text-orange-600 transition-colors">Check Inventory</span>
+                  </button>
+                  <button
+                    onClick={() => { setActiveTab('analytics'); setActiveSubTab('overview'); }}
+                    className="flex flex-col items-center p-4 border border-muted-foreground/20 rounded-lg hover:bg-muted/50 hover:border-indigo-500/30 transition-all duration-200 group min-h-[80px]"
+                  >
+                    <BarChart3 className="h-6 w-6 text-indigo-600 mb-2 group-hover:scale-110 transition-transform" />
+                    <span className="text-sm font-medium text-center text-card-foreground group-hover:text-indigo-600 transition-colors">View Reports</span>
+                  </button>
+                  <button
+                    onClick={() => { setActiveTab('customers'); setActiveSubTab('crm'); }}
+                    className="flex flex-col items-center p-4 border border-muted-foreground/20 rounded-lg hover:bg-muted/50 hover:border-pink-500/30 transition-all duration-200 group min-h-[80px]"
+                  >
+                    <MessageSquare className="h-6 w-6 text-pink-600 mb-2 group-hover:scale-110 transition-transform" />
+                    <span className="text-sm font-medium text-center text-card-foreground group-hover:text-pink-600 transition-colors">Send Campaign</span>
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
@@ -547,11 +671,7 @@ const CompanyDashboard: React.FC = () => {
                   <div className="px-4 py-5 sm:p-6">
                     <div className="flow-root">
                       <ul className="-mb-8" role="list">
-                        {[
-                          { id: 1, type: 'sale', content: 'New sale: $24.95', time: '2h ago' },
-                          { id: 2, type: 'event', content: 'New event booked: Team Workshop', time: '1d ago' },
-                          { id: 3, type: 'inventory', content: 'Low stock alert: Oat Milk', time: '2d ago' },
-                        ].map((activity, idx) => (
+                        {recentActivity.length > 0 ? recentActivity.map((activity, idx) => (
                           <li key={activity.id}>
                             <div className="relative pb-8">
                               {idx !== 2 ? <span className="absolute top-4 left-4 -ml-px h-full w-0.5 bg-border" aria-hidden="true" /> : null}
@@ -577,13 +697,19 @@ const CompanyDashboard: React.FC = () => {
                                     <p className="text-sm text-card-foreground">{activity.content}</p>
                                   </div>
                                   <div className="text-right text-sm whitespace-nowrap text-muted-foreground">
-                                    <time dateTime={new Date().toISOString()}>{activity.time}</time>
+                                    <time dateTime={activity.timestamp.toISOString()}>{activity.time}</time>
                                   </div>
                                 </div>
                               </div>
                             </div>
                           </li>
-                        ))}
+                        )) : (
+                          <li>
+                            <div className="text-center py-8 text-muted-foreground">
+                              <p>No recent activity</p>
+                            </div>
+                          </li>
+                        )}
                       </ul>
                     </div>
                   </div>
@@ -658,3 +784,4 @@ const CompanyDashboard: React.FC = () => {
 };
 
 export default CompanyDashboard;
+
