@@ -96,20 +96,22 @@ const NavBar = () => {
     <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-md shadow-sm">
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
-          <div className="flex items-center space-x-8">
-            <Link to="/" className="group flex items-center space-x-2 no-underline hover:no-underline">
+          <div className="flex items-center space-x-4 sm:space-x-8">
+            <Link to="/" className="group flex items-center space-x-2 no-underline hover:no-underline logo-container">
               <div className="relative flex items-center">
                 <Coffee
-                  className="h-6 w-6 mr-2 text-muted-foreground transform-gpu motion-safe:transition-transform duration-300 ease-in-out will-change-transform group-hover:-translate-y-1 group-hover:scale-105 group-hover:text-primary"
+                  className="h-6 w-6 sm:h-7 sm:w-7 mr-1 sm:mr-2 text-muted-foreground transform-gpu motion-safe:transition-transform duration-300 ease-in-out will-change-transform group-hover:-translate-y-1 group-hover:scale-105 group-hover:text-primary"
                   style={{ willChange: 'transform' }}
                   aria-hidden="true"
                 />
                 <div className="flex flex-col leading-tight">
-                  <span className="text-xl font-extrabold tracking-tight text-foreground group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200">
-                    Uncharted Grounds
+                  <span className="logo-text text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-foreground group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200">
+                    <span className="hidden sm:inline">Uncharted Grounds</span>
+                    <span className="sm:hidden">Uncharted</span>
                   </span>
-                  <span className="text-xs uppercase tracking-widest font-semibold text-muted-foreground">
-                    Coffee Co.
+                  <span className="logo-subtitle text-xs uppercase tracking-widest font-semibold text-muted-foreground">
+                    <span className="hidden sm:inline">Coffee Co.</span>
+                    <span className="sm:hidden">Coffee</span>
                   </span>
                 </div>
               </div>
@@ -244,15 +246,15 @@ const NavBar = () => {
             </div>
           </div>
 
-          <div className="flex items-center space-x-2 md:hidden">
+          <div className="flex items-center space-x-1 sm:space-x-2 md:hidden">
             <CartButton />
             <button
               type="button"
-              className="p-3 rounded-lg text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
+              className="p-2 sm:p-3 rounded-lg text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             >
-              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+              {mobileMenuOpen ? <X className="h-5 w-5 sm:h-6 sm:w-6" /> : <Menu className="h-5 w-5 sm:h-6 sm:w-6" />}
             </button>
           </div>
         </div>
