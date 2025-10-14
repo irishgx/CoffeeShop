@@ -541,8 +541,41 @@
   }
 }
 
-/* Small mobile screens - show abbreviated text */
-@media (max-width: 474px) {
+/* Logo responsive text display */
+.logo-full-text {
+  display: inline;
+}
+
+.logo-short-text {
+  display: none;
+}
+
+.logo-full-subtitle {
+  display: inline;
+}
+
+.logo-short-subtitle {
+  display: none;
+}
+
+/* Very small screens - show abbreviated text */
+@media (max-width: 360px) {
+  .logo-full-text {
+    display: none;
+  }
+  
+  .logo-short-text {
+    display: inline;
+  }
+  
+  .logo-full-subtitle {
+    display: none;
+  }
+  
+  .logo-short-subtitle {
+    display: inline;
+  }
+  
   .logo-text {
     font-size: 0.875rem; /* text-sm */
   }

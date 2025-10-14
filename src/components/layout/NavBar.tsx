@@ -106,12 +106,12 @@ const NavBar = () => {
                 />
                 <div className="flex flex-col leading-tight">
                   <span className="logo-text text-sm sm:text-base md:text-lg lg:text-xl font-extrabold tracking-tight text-foreground group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200">
-                    <span className="hidden xs:inline">Uncharted Grounds</span>
-                    <span className="xs:hidden">Uncharted</span>
+                    <span className="logo-full-text">Uncharted Grounds</span>
+                    <span className="logo-short-text">Uncharted</span>
                   </span>
                   <span className="logo-subtitle text-xs uppercase tracking-widest font-semibold text-muted-foreground">
-                    <span className="hidden xs:inline">Coffee Co.</span>
-                    <span className="xs:hidden">Coffee</span>
+                    <span className="logo-full-subtitle">Coffee Co.</span>
+                    <span className="logo-short-subtitle">Coffee</span>
                   </span>
                 </div>
               </div>
