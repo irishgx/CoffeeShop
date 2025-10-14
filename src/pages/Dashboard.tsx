@@ -7,6 +7,7 @@ import EventManagement from '../components/EventManagement';
 import ManageEmployees from '../components/ManageEmployees';
 import { EmployeeSchedule } from '../components/schedule/EmployeeSchedule';
 import { DataManagement } from '../components/DataManagement';
+import AnalyticsOverview from '../components/AnalyticsOverview';
 import InventoryManagement from '../components/InventoryManagement';
 import SalesManagement from '../components/SalesManagement';
 import UnifiedUserManagement from '../components/UnifiedUserManagement';
@@ -758,7 +759,7 @@ const CompanyDashboard: React.FC = () => {
         {/* Analytics Tab Content */}
         {activeTab === 'analytics' && (
           <div className="space-y-6">
-            {activeSubTab === 'overview' && <CustomerAnalytics />}
+            {activeSubTab === 'overview' && <AnalyticsOverview />}
             {activeSubTab === 'customer-analytics' && <CustomerAnalytics />}
             {activeSubTab === 'sales-analytics' && <POSDashboard />}
           </div>

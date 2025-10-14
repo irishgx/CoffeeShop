@@ -1,6 +1,12 @@
-import React, { useRef } from 'react';
-import { Download, Upload, Database, Trash2 } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { Download, Upload, Database, Trash2, AlertTriangle, CheckCircle, RefreshCw, FileText, Users, ShoppingCart, Package, Calendar, Quote } from 'lucide-react';
 import { exportData, importData, employeeStorage, shiftStorage } from '../utils/jsonStorage';
+import { salesStorage } from '../utils/salesStorage';
+import { customerStorage } from '../utils/customerStorage';
+import { inventoryStorage } from '../utils/inventoryStorage';
+import { userStorage } from '../utils/userStorage';
+import { eventsStorage } from '../utils/eventsStorage';
+import { quoteStorage } from '../utils/quoteStorage';
 import { toast } from 'react-hot-toast';
 
 export const DataManagement: React.FC = () => {
@@ -41,12 +47,16 @@ export const DataManagement: React.FC = () => {
   };
 
   const handleClearData = () => {
-    if (window.confirm('Are you sure you want to clear all data? This will remove all employees, shifts, events, and quotes. This action cannot be undone.')) {
+    if (window.confirm('Are you sure you want to clear all data? This will remove all employees, shifts, sales, customers, inventory, users, events, and quotes. This action cannot be undone.')) {
       try {
         employeeStorage.save([]);
         shiftStorage.save([]);
-        localStorage.removeItem('coffee-events');
-        localStorage.removeItem('coffee-quotes');
+        salesStorage.save([]);
+        customerStorage.save([]);
+        inventoryStorage.save([]);
+        userStorage.save([]);
+        eventsStorage.save([]);
+        quoteStorage.save([]);
         toast.success('All data cleared successfully!');
         // Reload the page to refresh all data
         window.location.reload();
@@ -58,132 +68,338 @@ export const DataManagement: React.FC = () => {
   };
 
   const getDataStats = () => {
-    const employees = employeeStorage.load();
-    const shifts = shiftStorage.load();
-    
-    // Try to load events and quotes data
-    let eventsCount = 0;
-    let quotesCount = 0;
     try {
-      const events = JSON.parse(localStorage.getItem('coffee-events') || '[]');
-      const quotes = JSON.parse(localStorage.getItem('coffee-quotes') || '[]');
-      eventsCount = events.length;
-      quotesCount = quotes.length;
+      const employees = employeeStorage.load();
+      const shifts = shiftStorage.load();
+      const sales = salesStorage.load();
+      const customers = customerStorage.load();
+      const inventory = inventoryStorage.load();
+      const users = userStorage.load();
+      const events = eventsStorage.load();
+      const quotes = quoteStorage.load();
+      
+      // Calculate total revenue from sales
+      const totalRevenue = sales.reduce((sum, sale) => sum + sale.amount, 0);
+      
+      // Calculate total customer spending
+      const totalCustomerSpending = customers.reduce((sum, customer) => sum + customer.totalSpent, 0);
+      
+      // Calculate inventory value
+      const inventoryValue = inventory.reduce((sum, item) => sum + (item.currentStock * item.unitPrice), 0);
+      
+      // Calculate data size
+      const allData = { employees, shifts, sales, customers, inventory, users, events, quotes };
+      const totalSize = JSON.stringify(allData).length;
+      
+      return {
+        employeeCount: employees.length,
+        shiftCount: shifts.length,
+        salesCount: sales.length,
+        customerCount: customers.length,
+        inventoryCount: inventory.length,
+        userCount: users.length,
+        eventsCount: events.length,
+        quotesCount: quotes.length,
+        totalRevenue,
+        totalCustomerSpending,
+        inventoryValue,
+        totalSize,
+        lastUpdated: new Date().toISOString()
+      };
     } catch (error) {
-      console.warn('Could not load events or quotes data:', error);
+      console.error('Failed to load data stats:', error);
+      return {
+        employeeCount: 0,
+        shiftCount: 0,
+        salesCount: 0,
+        customerCount: 0,
+        inventoryCount: 0,
+        userCount: 0,
+        eventsCount: 0,
+        quotesCount: 0,
+        totalRevenue: 0,
+        totalCustomerSpending: 0,
+        inventoryValue: 0,
+        totalSize: 0,
+        lastUpdated: new Date().toISOString()
+      };
     }
-    
-    return {
-      employeeCount: employees.length,
-      shiftCount: shifts.length,
-      eventsCount,
-      quotesCount,
-      totalSize: JSON.stringify({ employees, shifts }).length
-    };
   };
 
-  const stats = getDataStats();
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [stats, setStats] = useState(getDataStats());
+
+  const refreshStats = async () => {
+    setIsRefreshing(true);
+    try {
+      const newStats = getDataStats();
+      setStats(newStats);
+      toast.success('Data refreshed successfully!');
+    } catch (error) {
+      toast.error('Failed to refresh data');
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
+  const formatBytes = (bytes: number) => {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+  };
+
+  const formatCurrency = (amount: number) => {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(amount);
+  };
 
   return (
-    <div className="bg-card rounded-lg shadow-md border-input p-4">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center space-x-2">
-          <Database className="h-5 w-5 text-primary" />
-          <h3 className="text-lg font-semibold text-card-foreground">Data Management</h3>
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div className="flex items-center space-x-3">
+          <div className="p-2 bg-primary/10 rounded-lg">
+            <Database className="h-6 w-6 text-primary" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold text-foreground">Data Management</h2>
+            <p className="text-muted-foreground">Manage and backup your business data</p>
+          </div>
+        </div>
+        <button
+          onClick={refreshStats}
+          disabled={isRefreshing}
+          className="flex items-center space-x-2 px-4 py-2 bg-muted hover:bg-muted/80 rounded-lg transition-colors disabled:opacity-50"
+        >
+          <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+          <span className="text-sm font-medium">Refresh</span>
+        </button>
+      </div>
+
+      {/* Data Overview Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-card p-6 rounded-lg shadow-sm border">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Total Records</p>
+              <p className="text-2xl font-bold text-foreground">
+                {stats.employeeCount + stats.shiftCount + stats.salesCount + stats.customerCount + stats.inventoryCount + stats.userCount + stats.eventsCount + stats.quotesCount}
+              </p>
+            </div>
+            <FileText className="h-8 w-8 text-primary/60" />
+          </div>
+        </div>
+
+        <div className="bg-card p-6 rounded-lg shadow-sm border">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Total Revenue</p>
+              <p className="text-2xl font-bold text-foreground">{formatCurrency(stats.totalRevenue)}</p>
+            </div>
+            <ShoppingCart className="h-8 w-8 text-green-600" />
+          </div>
+        </div>
+
+        <div className="bg-card p-6 rounded-lg shadow-sm border">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Inventory Value</p>
+              <p className="text-2xl font-bold text-foreground">{formatCurrency(stats.inventoryValue)}</p>
+            </div>
+            <Package className="h-8 w-8 text-blue-600" />
+          </div>
+        </div>
+
+        <div className="bg-card p-6 rounded-lg shadow-sm border">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium text-muted-foreground">Data Size</p>
+              <p className="text-2xl font-bold text-foreground">{formatBytes(stats.totalSize)}</p>
+            </div>
+            <Database className="h-8 w-8 text-purple-600" />
+          </div>
+        </div>
+      </div>
+
+      {/* Detailed Data Statistics */}
+      <div className="bg-card p-6 rounded-lg shadow-sm border">
+        <h3 className="text-lg font-semibold text-foreground mb-4">Data Breakdown</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
+          <div className="text-center">
+            <Users className="h-6 w-6 text-primary mx-auto mb-2" />
+            <div className="text-xl font-bold text-foreground">{stats.employeeCount}</div>
+            <div className="text-xs text-muted-foreground">Employees</div>
+          </div>
+          <div className="text-center">
+            <Calendar className="h-6 w-6 text-blue-600 mx-auto mb-2" />
+            <div className="text-xl font-bold text-foreground">{stats.shiftCount}</div>
+            <div className="text-xs text-muted-foreground">Shifts</div>
+          </div>
+          <div className="text-center">
+            <ShoppingCart className="h-6 w-6 text-green-600 mx-auto mb-2" />
+            <div className="text-xl font-bold text-foreground">{stats.salesCount}</div>
+            <div className="text-xs text-muted-foreground">Sales</div>
+          </div>
+          <div className="text-center">
+            <Users className="h-6 w-6 text-orange-600 mx-auto mb-2" />
+            <div className="text-xl font-bold text-foreground">{stats.customerCount}</div>
+            <div className="text-xs text-muted-foreground">Customers</div>
+          </div>
+          <div className="text-center">
+            <Package className="h-6 w-6 text-purple-600 mx-auto mb-2" />
+            <div className="text-xl font-bold text-foreground">{stats.inventoryCount}</div>
+            <div className="text-xs text-muted-foreground">Inventory</div>
+          </div>
+          <div className="text-center">
+            <Users className="h-6 w-6 text-indigo-600 mx-auto mb-2" />
+            <div className="text-xl font-bold text-foreground">{stats.userCount}</div>
+            <div className="text-xs text-muted-foreground">Users</div>
+          </div>
+          <div className="text-center">
+            <Calendar className="h-6 w-6 text-pink-600 mx-auto mb-2" />
+            <div className="text-xl font-bold text-foreground">{stats.eventsCount}</div>
+            <div className="text-xs text-muted-foreground">Events</div>
+          </div>
+          <div className="text-center">
+            <Quote className="h-6 w-6 text-teal-600 mx-auto mb-2" />
+            <div className="text-xl font-bold text-foreground">{stats.quotesCount}</div>
+            <div className="text-xs text-muted-foreground">Quotes</div>
+          </div>
         </div>
       </div>
 
       {/* Information Section */}
-      <div className="mb-6 p-4 bg-muted/50 rounded-lg">
-        <h4 className="text-sm font-semibold text-card-foreground mb-2">What data is managed?</h4>
-        <p className="text-sm text-muted-foreground mb-3">
+      <div className="bg-muted/50 p-6 rounded-lg">
+        <h4 className="text-lg font-semibold text-foreground mb-3">What data is managed?</h4>
+        <p className="text-muted-foreground mb-4">
           This tool manages all your business data stored locally in your browser, including:
         </p>
-        <ul className="text-sm text-muted-foreground space-y-1 ml-4">
-          <li className="flex items-center">
-            <span className="w-1.5 h-1.5 bg-primary rounded-full mr-2"></span>
-            <strong>Employee Data:</strong> Names, contact information, roles, and assigned colors
-          </li>
-          <li className="flex items-center">
-            <span className="w-1.5 h-1.5 bg-primary rounded-full mr-2"></span>
-            <strong>Shift Schedules:</strong> All employee shifts, work times, and schedule assignments
-          </li>
-          <li className="flex items-center">
-            <span className="w-1.5 h-1.5 bg-primary rounded-full mr-2"></span>
-            <strong>Event Data:</strong> Coffee shop events, bookings, and calendar information
-          </li>
-          <li className="flex items-center">
-            <span className="w-1.5 h-1.5 bg-primary rounded-full mr-2"></span>
-            <strong>Quote Requests:</strong> Customer inquiries and quote management data
-          </li>
-        </ul>
-        <div className="mt-3 p-3 bg-background/50 rounded">
-          <p className="text-xs text-muted-foreground">
-            <strong>Note:</strong> All data is stored locally in your browser. Export regularly to prevent data loss, 
-            and use import to restore data on different devices or after clearing browser data.
-          </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <div className="flex items-center space-x-2">
+              <Users className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">Employee Data</span>
+            </div>
+            <p className="text-xs text-muted-foreground ml-6">Names, contact information, roles, and assigned colors</p>
+            
+            <div className="flex items-center space-x-2">
+              <Calendar className="h-4 w-4 text-blue-600" />
+              <span className="text-sm font-medium">Shift Schedules</span>
+            </div>
+            <p className="text-xs text-muted-foreground ml-6">All employee shifts, work times, and schedule assignments</p>
+            
+            <div className="flex items-center space-x-2">
+              <ShoppingCart className="h-4 w-4 text-green-600" />
+              <span className="text-sm font-medium">Sales Data</span>
+            </div>
+            <p className="text-xs text-muted-foreground ml-6">Transaction records, revenue, and payment information</p>
+            
+            <div className="flex items-center space-x-2">
+              <Users className="h-4 w-4 text-orange-600" />
+              <span className="text-sm font-medium">Customer Data</span>
+            </div>
+            <p className="text-xs text-muted-foreground ml-6">Customer profiles, spending history, and contact information</p>
+          </div>
+          
+          <div className="space-y-2">
+            <div className="flex items-center space-x-2">
+              <Package className="h-4 w-4 text-purple-600" />
+              <span className="text-sm font-medium">Inventory Data</span>
+            </div>
+            <p className="text-xs text-muted-foreground ml-6">Product stock levels, pricing, and supplier information</p>
+            
+            <div className="flex items-center space-x-2">
+              <Users className="h-4 w-4 text-indigo-600" />
+              <span className="text-sm font-medium">User Accounts</span>
+            </div>
+            <p className="text-xs text-muted-foreground ml-6">System users, roles, and authentication data</p>
+            
+            <div className="flex items-center space-x-2">
+              <Calendar className="h-4 w-4 text-pink-600" />
+              <span className="text-sm font-medium">Event Data</span>
+            </div>
+            <p className="text-xs text-muted-foreground ml-6">Coffee shop events, bookings, and calendar information</p>
+            
+            <div className="flex items-center space-x-2">
+              <Quote className="h-4 w-4 text-teal-600" />
+              <span className="text-sm font-medium">Quote Requests</span>
+            </div>
+            <p className="text-xs text-muted-foreground ml-6">Customer inquiries and quote management data</p>
+          </div>
         </div>
-      </div>
-
-      {/* Data Statistics */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-        <div className="bg-muted rounded-lg p-3">
-          <div className="text-xl font-bold text-primary">{stats.employeeCount}</div>
-          <div className="text-xs text-muted-foreground">Employees</div>
-        </div>
-        <div className="bg-muted rounded-lg p-3">
-          <div className="text-xl font-bold text-primary">{stats.shiftCount}</div>
-          <div className="text-xs text-muted-foreground">Shifts</div>
-        </div>
-        <div className="bg-muted rounded-lg p-3">
-          <div className="text-xl font-bold text-primary">{stats.eventsCount}</div>
-          <div className="text-xs text-muted-foreground">Events</div>
-        </div>
-        <div className="bg-muted rounded-lg p-3">
-          <div className="text-xl font-bold text-primary">{stats.quotesCount}</div>
-          <div className="text-xs text-muted-foreground">Quotes</div>
+        
+        <div className="mt-4 p-4 bg-background/50 rounded-lg border-l-4 border-amber-500">
+          <div className="flex items-start space-x-2">
+            <AlertTriangle className="h-5 w-5 text-amber-500 mt-0.5" />
+            <div>
+              <p className="text-sm font-medium text-foreground">Important Note</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                All data is stored locally in your browser. Export regularly to prevent data loss, 
+                and use import to restore data on different devices or after clearing browser data.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="flex-1">
-          <button
-            onClick={handleExport}
-            className="group w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 active:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 shadow-md"
-          >
-            <Download className="h-5 w-5 mr-2 text-white transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:translate-y-[-1px] group-hover:text-blue-100" />
-            <span>Export Data</span>
-          </button>
-          <p className="mt-2 text-xs text-muted-foreground text-center">
-            Download data as JSON for backup
-          </p>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-card p-6 rounded-lg shadow-sm border">
+          <div className="text-center">
+            <div className="p-3 bg-blue-100 rounded-full w-fit mx-auto mb-4">
+              <Download className="h-6 w-6 text-blue-600" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-2">Export Data</h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Download all your data as a JSON file for backup purposes
+            </p>
+            <button
+              onClick={handleExport}
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+            >
+              Export All Data
+            </button>
+          </div>
         </div>
 
-        <div className="flex-1">
-          <button
-            onClick={handleImport}
-            className="group w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-green-600 hover:bg-green-700 active:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 shadow-md"
-          >
-            <Upload className="h-5 w-5 mr-2 text-white transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:translate-y-[-1px] group-hover:text-green-100" />
-            <span>Import Data</span>
-          </button>
-          <p className="mt-2 text-xs text-muted-foreground text-center">
-            Upload JSON file to restore data
-          </p>
+        <div className="bg-card p-6 rounded-lg shadow-sm border">
+          <div className="text-center">
+            <div className="p-3 bg-green-100 rounded-full w-fit mx-auto mb-4">
+              <Upload className="h-6 w-6 text-green-600" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-2">Import Data</h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Upload a previously exported JSON file to restore your data
+            </p>
+            <button
+              onClick={handleImport}
+              className="w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+            >
+              Import Data
+            </button>
+          </div>
         </div>
 
-        <div className="flex-1">
-          <button
-            onClick={handleClearData}
-            className="group w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-all duration-200 shadow-md"
-          >
-            <Trash2 className="h-5 w-5 mr-2 text-white transition-transform duration-300 ease-in-out group-hover:scale-110 group-hover:translate-y-[-1px] group-hover:text-red-100" />
-            <span>Clear Data</span>
-          </button>
-          <p className="mt-2 text-xs text-muted-foreground text-center">
-            Remove all data (use with caution)
-          </p>
+        <div className="bg-card p-6 rounded-lg shadow-sm border">
+          <div className="text-center">
+            <div className="p-3 bg-red-100 rounded-full w-fit mx-auto mb-4">
+              <Trash2 className="h-6 w-6 text-red-600" />
+            </div>
+            <h3 className="text-lg font-semibold text-foreground mb-2">Clear All Data</h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              Remove all data from the system. This action cannot be undone.
+            </p>
+            <button
+              onClick={handleClearData}
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-colors"
+            >
+              Clear All Data
+            </button>
+          </div>
         </div>
       </div>
 

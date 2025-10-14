@@ -17,6 +17,7 @@ import {
   Clock,
   Target
 } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import { customerStorage } from '../utils/customerStorage';
 import { salesStorage } from '../utils/salesStorage';
 import type { Customer } from '../types/customer';
@@ -62,6 +63,8 @@ const CustomerAnalytics: React.FC = () => {
     try {
       const customers = customerStorage.load();
       const sales = salesStorage.load();
+
+      console.log('Loading analytics - customers:', customers.length, 'sales:', sales.length);
 
       // Calculate customer lifetime value
       const totalRevenue = sales.reduce((sum, sale) => sum + sale.amount, 0);
@@ -110,7 +113,7 @@ const CustomerAnalytics: React.FC = () => {
       // Monthly trends
       const monthlyTrends = generateMonthlyTrends(selectedPeriod, customers, sales);
 
-      setAnalytics({
+      const analyticsData = {
         customerLifetimeValue,
         averageOrderFrequency,
         customerRetentionRate,
@@ -118,9 +121,22 @@ const CustomerAnalytics: React.FC = () => {
         customerSegments,
         revenueBySegment,
         monthlyTrends
-      });
+      };
+
+      console.log('Analytics data calculated:', analyticsData);
+      setAnalytics(analyticsData);
     } catch (error) {
       console.error('Failed to load analytics:', error);
+      // Set empty analytics data instead of leaving it null
+      setAnalytics({
+        customerLifetimeValue: 0,
+        averageOrderFrequency: 0,
+        customerRetentionRate: 0,
+        newCustomerAcquisition: 0,
+        customerSegments: { vip: [], regular: [], new: [], atRisk: [] },
+        revenueBySegment: { vip: 0, regular: 0, new: 0, atRisk: 0 },
+        monthlyTrends: []
+      });
     } finally {
       setIsLoading(false);
     }
@@ -199,7 +215,7 @@ const CustomerAnalytics: React.FC = () => {
     return (
       <div className="text-center py-8">
         <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-        <p className="text-muted-foreground">No analytics data available</p>
+        <p className="text-muted-foreground">Loading analytics data...</p>
       </div>
     );
   }
@@ -374,15 +390,78 @@ const CustomerAnalytics: React.FC = () => {
         </div>
       )}
 
-      {/* Trends Chart Placeholder */}
+      {/* Trends Chart */}
       <div className="bg-card p-6 rounded-lg shadow-md">
         <h3 className="text-lg font-semibold text-card-foreground mb-4">Trends Over Time</h3>
-        <div className="h-64 flex items-center justify-center bg-muted/20 rounded-lg">
-          <div className="text-center">
-            <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-2" />
-            <p className="text-muted-foreground">Chart visualization would go here</p>
-            <p className="text-sm text-muted-foreground">Integration with charting library needed</p>
-          </div>
+        <div className="h-64">
+          {analytics && analytics.monthlyTrends.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <LineChart data={analytics.monthlyTrends}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground))" />
+                <XAxis 
+                  dataKey="date" 
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  tickFormatter={(value) => format(new Date(value), 'MMM dd')}
+                />
+                <YAxis 
+                  yAxisId="left"
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                />
+                <YAxis 
+                  yAxisId="right"
+                  orientation="right"
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  tickFormatter={(value) => `$${value}`}
+                />
+                <Tooltip 
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '6px',
+                    color: 'hsl(var(--foreground))'
+                  }}
+                  formatter={(value: number, name: string) => [
+                    name === 'revenue' ? `$${value.toFixed(2)}` : value,
+                    name === 'revenue' ? 'Revenue' : name === 'newCustomers' ? 'New Customers' : 'Orders'
+                  ]}
+                  labelFormatter={(label) => format(new Date(label), 'MMM dd, yyyy')}
+                />
+                <Legend />
+                <Line 
+                  yAxisId="left"
+                  type="monotone" 
+                  dataKey="newCustomers" 
+                  stroke="hsl(var(--primary))" 
+                  strokeWidth={2}
+                  name="New Customers"
+                />
+                <Line 
+                  yAxisId="right"
+                  type="monotone" 
+                  dataKey="revenue" 
+                  stroke="hsl(var(--secondary))" 
+                  strokeWidth={2}
+                  name="Revenue"
+                />
+                <Line 
+                  yAxisId="left"
+                  type="monotone" 
+                  dataKey="orders" 
+                  stroke="hsl(var(--accent))" 
+                  strokeWidth={2}
+                  name="Orders"
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-full flex items-center justify-center bg-muted/20 rounded-lg">
+              <div className="text-center">
+                <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-2" />
+                <p className="text-muted-foreground">No trend data available</p>
+                <p className="text-sm text-muted-foreground">Customer and sales data will appear here</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

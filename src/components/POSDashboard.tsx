@@ -16,6 +16,7 @@ import {
   Star,
   AlertCircle
 } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { salesStorage } from '../utils/salesStorage';
 import { customerStorage } from '../utils/customerStorage';
 import type { Sale } from '../utils/salesStorage';
@@ -324,18 +325,55 @@ const POSDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Hourly Sales Chart Placeholder */}
+      {/* Hourly Sales Chart */}
       <div className="bg-card p-6 rounded-lg shadow-md">
         <h3 className="text-lg font-semibold text-card-foreground mb-4 flex items-center gap-2">
           <Clock className="h-5 w-5" />
           Hourly Sales Performance
         </h3>
-        <div className="h-64 flex items-center justify-center bg-muted/20 rounded-lg">
-          <div className="text-center">
-            <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-2" />
-            <p className="text-muted-foreground">Hourly sales chart would go here</p>
-            <p className="text-sm text-muted-foreground">Integration with charting library needed</p>
-          </div>
+        <div className="h-64">
+          {stats.hourlySales.length > 0 ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={stats.hourlySales}>
+                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--muted-foreground))" />
+                <XAxis 
+                  dataKey="hour" 
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  tickFormatter={(value) => `${value}:00`}
+                />
+                <YAxis 
+                  tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  tickFormatter={(value) => `$${value}`}
+                />
+                <Tooltip 
+                  contentStyle={{
+                    backgroundColor: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
+                    borderRadius: '6px',
+                    color: 'hsl(var(--foreground))'
+                  }}
+                  formatter={(value: number, name: string) => [
+                    name === 'revenue' ? `$${value.toFixed(2)}` : value,
+                    name === 'revenue' ? 'Revenue' : 'Transactions'
+                  ]}
+                  labelFormatter={(label) => `Hour: ${label}:00`}
+                />
+                <Bar 
+                  dataKey="revenue" 
+                  fill="hsl(var(--primary))" 
+                  radius={[2, 2, 0, 0]}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <div className="h-full flex items-center justify-center bg-muted/20 rounded-lg">
+              <div className="text-center">
+                <BarChart3 className="h-12 w-12 text-muted-foreground mx-auto mb-2" />
+                <p className="text-muted-foreground">No sales data available</p>
+                <p className="text-sm text-muted-foreground">Sales will appear here once recorded</p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
