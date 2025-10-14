@@ -194,46 +194,47 @@ const Home: React.FC = () => {
 
       {/* --- Sticky Bottom Action Bar for Mobile --- */}
       {/* This bar is hidden on medium screens and up (md:hidden) */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 p-3 bg-background/95 backdrop-blur-md border-t border-border md:hidden shadow-lg">
-        <div className="flex justify-around items-center gap-3">
+      <div className="fixed bottom-0 left-0 right-0 z-50 p-2 sm:p-3 bg-background/95 backdrop-blur-md border-t border-border md:hidden shadow-lg mobile-action-bar">
+        <div className="flex items-center gap-2 sm:gap-3">
           
-          {/* Order Now Button */}
+          {/* Order Now Button - Primary Action */}
           <Link
             to="/menu"
-            className="group flex-1 inline-flex items-center justify-center px-4 py-3 text-base font-bold text-white bg-primary rounded-lg shadow-md hover:bg-primary/90 transition-all"
+            className="group flex-1 inline-flex items-center justify-center px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base font-semibold text-white bg-primary rounded-lg shadow-md hover:bg-primary/90 active:bg-primary/95 transition-all duration-200 mobile-action-button"
           >
             <span className="flex items-center">
               <Utensils 
-                className="mr-2 h-5 w-5 transition-transform duration-300 ease-in-out group-hover:-rotate-[18deg] group-hover:scale-110" 
+                className="mr-1.5 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 ease-in-out group-hover:-rotate-[18deg] group-hover:scale-110 mobile-action-button-icon" 
                 aria-hidden="true" 
               />
-              <span>Order Now</span>
+              <span className="hidden sm:inline">Order Now</span>
+              <span className="sm:hidden">Order</span>
             </span>
           </Link>
 
-          {/* Events Button */}
+          {/* Events Button - Secondary Action */}
           <Link
             to="/events"
-            className="group flex-1 inline-flex items-center justify-center px-4 py-3 text-base font-bold text-primary dark:text-amber-300 bg-card rounded-lg ring-1 ring-inset ring-border hover:bg-muted transition-all"
+            className="group flex-1 inline-flex items-center justify-center px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base font-medium text-primary dark:text-amber-300 bg-card rounded-lg ring-1 ring-inset ring-border hover:bg-muted hover:ring-primary/30 transition-all duration-200 mobile-action-button"
           >
             <span className="flex items-center">
               <BookOpen 
-                className="mr-2 h-5 w-5 transition-transform duration-300 ease-in-out group-hover:-rotate-[18deg] group-hover:scale-110" 
+                className="mr-1.5 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 ease-in-out group-hover:-rotate-[18deg] group-hover:scale-110 mobile-action-button-icon" 
                 aria-hidden="true" 
               />
               <span>Events</span>
             </span>
           </Link>
 
-          {/* Directions Button */}
+          {/* Directions Button - Icon Only */}
           <a
             href={`https://maps.google.com/maps?q=${mapCoords.lat},${mapCoords.lng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="p-3 bg-muted text-muted-foreground rounded-full shadow-md hover:bg-border hover:text-foreground transition-all duration-200"
+            className="flex-shrink-0 p-2.5 sm:p-3 bg-muted text-muted-foreground rounded-full shadow-md hover:bg-border hover:text-foreground transition-all duration-200"
             aria-label="Get Directions"
           >
-            <MapPin className="h-6 w-6" />
+            <MapPin className="h-5 w-5 sm:h-6 sm:w-6 mobile-action-button-icon" />
           </a>
         </div>
       </div>
