@@ -105,13 +105,13 @@ const NavBar = () => {
                   aria-hidden="true"
                 />
                 <div className="flex flex-col leading-tight">
-                  <span className="logo-text text-base sm:text-lg md:text-xl font-extrabold tracking-tight text-foreground group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200">
-                    <span className="hidden sm:inline">Uncharted Grounds</span>
-                    <span className="sm:hidden">Uncharted</span>
+                  <span className="logo-text text-sm sm:text-base md:text-lg lg:text-xl font-extrabold tracking-tight text-foreground group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors duration-200">
+                    <span className="hidden xs:inline">Uncharted Grounds</span>
+                    <span className="xs:hidden">Uncharted</span>
                   </span>
                   <span className="logo-subtitle text-xs uppercase tracking-widest font-semibold text-muted-foreground">
-                    <span className="hidden sm:inline">Coffee Co.</span>
-                    <span className="sm:hidden">Coffee</span>
+                    <span className="hidden xs:inline">Coffee Co.</span>
+                    <span className="xs:hidden">Coffee</span>
                   </span>
                 </div>
               </div>

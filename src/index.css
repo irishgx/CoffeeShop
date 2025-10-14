@@ -533,6 +533,17 @@
 /* Mobile logo optimizations */
 @media (max-width: 320px) {
   .logo-text {
+    font-size: 0.75rem; /* text-xs */
+  }
+  
+  .logo-subtitle {
+    font-size: 0.625rem; /* text-xs */
+  }
+}
+
+/* Small mobile screens - show abbreviated text */
+@media (max-width: 474px) {
+  .logo-text {
     font-size: 0.875rem; /* text-sm */
   }
   
