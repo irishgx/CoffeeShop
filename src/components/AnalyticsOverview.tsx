@@ -20,7 +20,7 @@ import { customerStorage } from '../utils/customerStorage';
 import { inventoryStorage } from '../utils/inventoryStorage';
 import { eventsStorage } from '../utils/eventsStorage';
 import { employeeStorage, shiftStorage } from '../utils/jsonStorage';
-import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
+import { format, subDays, startOfMonth, endOfMonth, startOfDay, endOfDay, addDays } from 'date-fns';
 
 interface AnalyticsOverviewData {
   // Revenue Metrics
@@ -232,7 +232,13 @@ const AnalyticsOverview: React.FC = () => {
 
   const generateDailyRevenueData = (period: string, sales: any[]) => {
     const periodStart = getPeriodStart(period);
-    const days = eachDayOfInterval({ start: periodStart, end: new Date() });
+    const endDate = new Date();
+    const days = [];
+    let currentDate = new Date(periodStart);
+    while (currentDate <= endDate) {
+      days.push(new Date(currentDate));
+      currentDate = addDays(currentDate, 1);
+    }
     
     return days.map(day => {
       const dayStart = startOfDay(day);

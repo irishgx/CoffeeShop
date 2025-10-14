@@ -20,7 +20,7 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 import { salesStorage } from '../utils/salesStorage';
 import { customerStorage } from '../utils/customerStorage';
 import type { Sale } from '../utils/salesStorage';
-import { format, subDays, startOfDay, endOfDay, eachDayOfInterval } from 'date-fns';
+import { format, subDays, startOfDay, endOfDay, addDays } from 'date-fns';
 
 interface POSStats {
   todayRevenue: number;

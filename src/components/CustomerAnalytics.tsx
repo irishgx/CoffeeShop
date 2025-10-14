@@ -21,7 +21,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { customerStorage } from '../utils/customerStorage';
 import { salesStorage } from '../utils/salesStorage';
 import type { Customer } from '../types/customer';
-import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
+import { format, subDays, startOfMonth, endOfMonth, startOfDay, endOfDay, addDays } from 'date-fns';
 
 interface CustomerAnalytics {
   customerLifetimeValue: number;
@@ -155,7 +155,13 @@ const CustomerAnalytics: React.FC = () => {
 
   const generateMonthlyTrends = (period: string, customers: Customer[], sales: any[]) => {
     const periodStart = getPeriodStart(period);
-    const days = eachDayOfInterval({ start: periodStart, end: new Date() });
+    const endDate = new Date();
+    const days = [];
+    let currentDate = new Date(periodStart);
+    while (currentDate <= endDate) {
+      days.push(new Date(currentDate));
+      currentDate = addDays(currentDate, 1);
+    }
     
     return days.map(day => {
       const dayStart = startOfDay(day);
