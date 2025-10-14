@@ -217,100 +217,142 @@ const POSSystem: React.FC = () => {
   };
 
   return (
-    <div className="h-screen flex bg-background">
+    <div className="min-h-screen flex flex-col lg:flex-row bg-gradient-to-br from-background to-muted/20">
       {/* Left Panel - Menu */}
-      <div className="w-2/3 p-6 overflow-y-auto">
+      <div className="flex-1 lg:w-2/3 p-4 lg:p-6 overflow-y-auto">
         <div className="mb-6">
-          <h2 className="text-2xl font-bold text-foreground mb-4 flex items-center gap-2">
-            <ShoppingCart className="h-6 w-6" />
-            Point of Sale
-          </h2>
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="text-3xl font-bold text-foreground flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <ShoppingCart className="h-6 w-6 text-primary" />
+              </div>
+              Point of Sale
+            </h2>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4" />
+              <span>{new Date().toLocaleTimeString()}</span>
+            </div>
+          </div>
           
           {/* Search and Category Filter */}
-          <div className="flex gap-4 mb-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
-              <input
-                type="text"
-                placeholder="Search menu items..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-lg focus:ring-2 focus:ring-ring bg-background text-foreground shadow-sm border-0"
-              />
+          <div className="bg-card/50 backdrop-blur-sm rounded-xl p-4 mb-6 shadow-sm border border-border/50">
+            <div className="flex flex-col sm:flex-row gap-4">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+                <input
+                  type="text"
+                  placeholder="Search menu items..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-primary/50 bg-background/80 text-foreground shadow-sm border border-border/50 transition-all duration-200"
+                />
+              </div>
+              <div className="flex gap-2 overflow-x-auto">
+                {categories.map(category => (
+                  <button
+                    key={category}
+                    onClick={() => setSelectedCategory(category)}
+                    className={`px-4 py-3 rounded-lg font-medium text-sm whitespace-nowrap transition-all duration-200 ${
+                      selectedCategory === category
+                        ? 'bg-primary text-primary-foreground shadow-md'
+                        : 'bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground'
+                    }`}
+                  >
+                    {category.charAt(0).toUpperCase() + category.slice(1)}
+                  </button>
+                ))}
+              </div>
             </div>
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-4 py-2 rounded-lg bg-background text-foreground shadow-sm border-0"
-            >
-              {categories.map(category => (
-                <option key={category} value={category}>
-                  {category.charAt(0).toUpperCase() + category.slice(1)}
-                </option>
-              ))}
-            </select>
           </div>
 
           {/* Customer Search */}
-          <div className="mb-4">
+          <div className="bg-card/30 backdrop-blur-sm rounded-xl p-4 mb-6 shadow-sm border border-border/30">
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <input
                 type="text"
                 placeholder="Search customer by name or email..."
                 onChange={(e) => searchCustomers(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 rounded-lg focus:ring-2 focus:ring-ring bg-background text-foreground shadow-sm border-0"
+                className="w-full pl-10 pr-4 py-3 rounded-lg focus:ring-2 focus:ring-primary/50 bg-background/80 text-foreground shadow-sm border border-border/50 transition-all duration-200"
               />
             </div>
             {selectedCustomer && (
-              <div className="mt-2 p-2 bg-green-100 text-green-800 rounded-lg text-sm">
-                <CheckCircle className="h-4 w-4 inline mr-1" />
-                Customer: {selectedCustomer.firstName} {selectedCustomer.lastName} ({selectedCustomer.email})
+              <div className="mt-3 p-3 bg-green-50 border border-green-200 text-green-800 rounded-lg text-sm flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 flex-shrink-0" />
+                <div>
+                  <div className="font-medium">
+                    {selectedCustomer.firstName} {selectedCustomer.lastName}
+                  </div>
+                  <div className="text-xs text-green-600">
+                    {selectedCustomer.email} • Total Spent: ${selectedCustomer.totalSpent.toFixed(2)}
+                  </div>
+                </div>
+                <button
+                  onClick={() => setSelectedCustomer(null)}
+                  className="ml-auto text-green-600 hover:text-green-800 p-1 rounded-full hover:bg-green-100 transition-colors"
+                >
+                  <XCircle className="h-4 w-4" />
+                </button>
               </div>
             )}
           </div>
         </div>
 
         {/* Menu Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredMenuItems.map(item => (
             <div
               key={item.id}
-              className="bg-card p-4 rounded-lg shadow-md hover:shadow-lg transition-shadow cursor-pointer min-h-[140px] flex flex-col"
+              className="group bg-card/80 backdrop-blur-sm p-4 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer border border-border/50 hover:border-primary/30 hover:scale-[1.02] flex flex-col min-h-[160px]"
               onClick={() => addToCart(item)}
             >
-              <div className="flex justify-between items-start mb-2 min-h-[2.5rem]">
-                <h3 className="font-semibold text-card-foreground text-sm leading-tight flex-1 pr-2 break-words">
+              <div className="flex justify-between items-start mb-3 min-h-[2.5rem]">
+                <h3 className="font-semibold text-card-foreground text-sm leading-tight flex-1 pr-2 break-words group-hover:text-primary transition-colors">
                   {item.name}
                 </h3>
-                <span className="text-lg font-bold text-primary flex-shrink-0">
-                  ${item.price.toFixed(2)}
-                </span>
+                <div className="flex flex-col items-end">
+                  <span className="text-lg font-bold text-primary flex-shrink-0">
+                    ${item.price.toFixed(2)}
+                  </span>
+                  <span className="text-xs text-muted-foreground">
+                    {item.category}
+                  </span>
+                </div>
               </div>
-              <p className="text-xs text-muted-foreground mb-3 flex-1 leading-relaxed line-clamp-2">
+              <p className="text-xs text-muted-foreground mb-4 flex-1 leading-relaxed line-clamp-2">
                 {item.description}
               </p>
               <div className="flex items-center justify-between text-xs text-muted-foreground mt-auto">
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1 bg-muted/50 px-2 py-1 rounded-full">
                   <Clock className="h-3 w-3 flex-shrink-0" />
                   <span className="truncate">{item.preparationTime} min</span>
                 </span>
-                <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs whitespace-nowrap">
+                <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs whitespace-nowrap font-medium">
                   In Stock
                 </span>
               </div>
+              <div className="absolute inset-0 rounded-xl bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
             </div>
           ))}
         </div>
       </div>
 
       {/* Right Panel - Cart and Payment */}
-      <div className="w-1/3 bg-muted/30 p-6 flex flex-col">
+      <div className="w-full lg:w-1/3 bg-gradient-to-b from-muted/40 to-muted/60 backdrop-blur-sm p-4 lg:p-6 flex flex-col border-l border-border/50">
         <div className="flex-1 flex flex-col min-h-0">
-          <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-            <Package className="h-5 w-5" />
-            Order Summary
-          </h3>
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-xl font-bold text-foreground flex items-center gap-3">
+              <div className="p-2 bg-primary/10 rounded-lg">
+                <Package className="h-5 w-5 text-primary" />
+              </div>
+              Order Summary
+            </h3>
+            {cart.length > 0 && (
+              <div className="text-sm text-muted-foreground">
+                {cart.reduce((sum, item) => sum + item.quantity, 0)} items
+              </div>
+            )}
+          </div>
 
           {/* Cart Items */}
           <div className="flex-1 flex flex-col min-h-0 mb-4">
@@ -338,21 +380,21 @@ const POSSystem: React.FC = () => {
             </div>
             
             {/* Scrollable Cart Items */}
-            <div className="space-y-2 flex-1 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent min-h-0">
+            <div className="space-y-3 flex-1 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent min-h-0">
               {cart.map(item => (
-                <div key={item.menuItem.id} className="bg-card p-3 rounded-lg hover:bg-card/80 transition-colors shadow-sm">
-                  <div className="flex justify-between items-start mb-2">
+                <div key={item.menuItem.id} className="bg-card/80 backdrop-blur-sm p-4 rounded-xl hover:bg-card transition-all duration-200 shadow-sm border border-border/30">
+                  <div className="flex justify-between items-start mb-3">
                     <div className="flex-1 pr-2">
-                      <h4 className="font-medium text-card-foreground text-sm leading-tight break-words">
+                      <h4 className="font-semibold text-card-foreground text-sm leading-tight break-words">
                         {item.menuItem.name}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1">
-                        ${item.menuItem.price.toFixed(2)} each
+                        ${item.menuItem.price.toFixed(2)} each • {item.menuItem.category}
                       </p>
                     </div>
                     <button
                       onClick={() => removeFromCart(item.menuItem.id)}
-                      className="text-red-500 hover:text-red-700 flex-shrink-0 p-1 rounded-full hover:bg-red-500/10 transition-colors"
+                      className="text-red-500 hover:text-red-700 flex-shrink-0 p-2 rounded-full hover:bg-red-500/10 transition-all duration-200"
                       title="Remove item"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -362,24 +404,24 @@ const POSSystem: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => updateQuantity(item.menuItem.id, item.quantity - 1)}
-                        className="p-1.5 rounded-full hover:bg-muted flex-shrink-0 transition-colors"
+                        className="p-2 rounded-full hover:bg-muted/80 flex-shrink-0 transition-all duration-200 hover:scale-110"
                         title="Decrease quantity"
                       >
                         <Minus className="h-3 w-3" />
                       </button>
-                      <span className="w-8 text-center text-sm font-medium bg-muted rounded px-2 py-1">
+                      <span className="w-10 text-center text-sm font-bold bg-primary/10 text-primary rounded-lg px-3 py-2">
                         {item.quantity}
                       </span>
                       <button
                         onClick={() => updateQuantity(item.menuItem.id, item.quantity + 1)}
-                        className="p-1.5 rounded-full hover:bg-muted flex-shrink-0 transition-colors"
+                        className="p-2 rounded-full hover:bg-muted/80 flex-shrink-0 transition-all duration-200 hover:scale-110"
                         title="Increase quantity"
                       >
                         <Plus className="h-3 w-3" />
                       </button>
                     </div>
                     <div className="text-right">
-                      <span className="font-semibold text-sm text-card-foreground">
+                      <span className="font-bold text-lg text-card-foreground">
                         ${(item.menuItem.price * item.quantity).toFixed(2)}
                       </span>
                     </div>
@@ -402,43 +444,43 @@ const POSSystem: React.FC = () => {
 
         {/* Payment Section */}
         {cart.length > 0 && (
-          <div className="pt-4 border-t border-muted-foreground/20">
+          <div className="pt-6 border-t border-border/50 bg-card/30 backdrop-blur-sm rounded-xl p-4 -mx-4 lg:-mx-6 mt-4">
             {/* Totals */}
-            <div className="space-y-2 mb-4">
-              <div className="flex justify-between">
-                <span>Subtotal:</span>
-                <span>${cartTotals.subtotal.toFixed(2)}</span>
+            <div className="space-y-3 mb-6">
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Subtotal:</span>
+                <span className="font-medium">${cartTotals.subtotal.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between">
-                <span>Tax (8%):</span>
-                <span>${cartTotals.tax.toFixed(2)}</span>
+              <div className="flex justify-between text-sm">
+                <span className="text-muted-foreground">Tax (8%):</span>
+                <span className="font-medium">${cartTotals.tax.toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-lg font-bold pt-2 border-t border-muted-foreground/20">
+              <div className="flex justify-between text-xl font-bold pt-3 border-t border-border/50">
                 <span>Total:</span>
-                <span>${cartTotals.total.toFixed(2)}</span>
+                <span className="text-primary">${cartTotals.total.toFixed(2)}</span>
               </div>
             </div>
 
             {/* Payment Method */}
-            <div className="mb-4">
-              <label className="block text-sm font-medium text-muted-foreground mb-2">
+            <div className="mb-6">
+              <label className="block text-sm font-semibold text-foreground mb-3">
                 Payment Method
               </label>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-3">
                 {paymentMethods.map(method => {
                   const Icon = method.icon;
                   return (
                     <button
                       key={method.type}
                       onClick={() => setPaymentMethod(method.type)}
-                      className={`p-3 rounded-lg transition-colors flex items-center gap-2 ${
+                      className={`p-4 rounded-xl transition-all duration-200 flex items-center gap-3 ${
                         paymentMethod === method.type
-                          ? 'bg-primary/10 text-primary ring-2 ring-primary/20'
-                          : 'hover:bg-muted shadow-sm'
+                          ? 'bg-primary text-primary-foreground shadow-lg ring-2 ring-primary/30 scale-105'
+                          : 'bg-muted/50 hover:bg-muted hover:scale-105 shadow-sm border border-border/30'
                       }`}
                     >
-                      <Icon className="h-4 w-4" />
-                      <span className="text-sm">{method.label}</span>
+                      <Icon className="h-5 w-5" />
+                      <span className="text-sm font-medium">{method.label}</span>
                     </button>
                   );
                 })}
@@ -447,8 +489,8 @@ const POSSystem: React.FC = () => {
 
             {/* Cash Payment */}
             {paymentMethod === 'cash' && (
-              <div className="mb-4">
-                <label className="block text-sm font-medium text-muted-foreground mb-2">
+              <div className="mb-6">
+                <label className="block text-sm font-semibold text-foreground mb-3">
                   Cash Received
                 </label>
                 <input
@@ -456,20 +498,20 @@ const POSSystem: React.FC = () => {
                   step="0.01"
                   value={cashReceived}
                   onChange={(e) => setCashReceived(parseFloat(e.target.value) || 0)}
-                  className="w-full px-3 py-2 rounded-lg bg-background text-foreground shadow-sm border-0"
+                  className="w-full px-4 py-3 rounded-xl bg-background/80 text-foreground shadow-sm border border-border/50 focus:ring-2 focus:ring-primary/50 transition-all duration-200 text-lg font-medium"
                   placeholder="0.00"
                 />
                 {cashReceived > 0 && (
-                  <div className="mt-2 text-sm">
+                  <div className="mt-3 p-3 rounded-xl text-sm font-medium">
                     {cashReceived >= cartTotals.total ? (
-                      <div className="text-green-600 flex items-center gap-1">
-                        <CheckCircle className="h-4 w-4" />
-                        Change: ${change.toFixed(2)}
+                      <div className="text-green-700 bg-green-50 border border-green-200 flex items-center gap-2">
+                        <CheckCircle className="h-5 w-5" />
+                        <span>Change: ${change.toFixed(2)}</span>
                       </div>
                     ) : (
-                      <div className="text-red-600 flex items-center gap-1">
-                        <AlertCircle className="h-4 w-4" />
-                        Need: ${(cartTotals.total - cashReceived).toFixed(2)} more
+                      <div className="text-red-700 bg-red-50 border border-red-200 flex items-center gap-2">
+                        <AlertCircle className="h-5 w-5" />
+                        <span>Need: ${(cartTotals.total - cashReceived).toFixed(2)} more</span>
                       </div>
                     )}
                   </div>
@@ -478,28 +520,29 @@ const POSSystem: React.FC = () => {
             )}
 
             {/* Action Buttons */}
-            <div className="space-y-2">
+            <div className="space-y-3">
               <button
                 onClick={processPayment}
                 disabled={isProcessing || (paymentMethod === 'cash' && cashReceived < cartTotals.total)}
-                className="w-full py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="w-full py-4 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 disabled:hover:shadow-lg"
               >
                 {isProcessing ? (
                   <>
-                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
-                    Processing...
+                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                    Processing Payment...
                   </>
                 ) : (
                   <>
-                    <Calculator className="h-4 w-4" />
-                    Process Payment
+                    <Calculator className="h-5 w-5" />
+                    Process Payment - ${cartTotals.total.toFixed(2)}
                   </>
                 )}
               </button>
               <button
                 onClick={clearCart}
-                className="w-full py-2 rounded-lg hover:bg-muted transition-colors shadow-sm"
+                className="w-full py-3 rounded-xl hover:bg-muted/80 transition-all duration-200 shadow-sm border border-border/30 hover:border-border/50 flex items-center justify-center gap-2 text-muted-foreground hover:text-foreground"
               >
+                <Trash2 className="h-4 w-4" />
                 Clear Cart
               </button>
             </div>

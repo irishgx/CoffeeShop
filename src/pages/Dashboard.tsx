@@ -303,118 +303,166 @@ const CompanyDashboard: React.FC = () => {
 
         {/* Main Navigation Tabs */}
         <div className="mb-8">
-          <div className="border-b border-border">
-            <nav className="-mb-px flex flex-wrap gap-1 sm:gap-2">
+          <div className="border-b border-border bg-card/50 backdrop-blur-sm">
+            <nav className="-mb-px flex flex-wrap gap-2 sm:gap-4 px-2 sm:px-0" role="tablist">
               <button
                 onClick={() => { setActiveTab('overview'); setActiveSubTab(''); }}
-                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                className={`group relative py-3 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base transition-all duration-200 rounded-t-lg ${
                   activeTab === 'overview'
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                    ? 'border-primary text-primary bg-primary/5'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                 }`}
+                role="tab"
+                aria-selected={activeTab === 'overview'}
+                aria-controls="overview-panel"
               >
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <BarChart3 className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span className="hidden sm:inline">Overview</span>
-                  <span className="sm:hidden">Overview</span>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <BarChart3 className="h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:scale-110" />
+                  <span className="hidden sm:inline font-semibold">Overview</span>
+                  <span className="sm:hidden font-semibold">Overview</span>
                 </div>
+                {activeTab === 'overview' && (
+                  <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                )}
               </button>
+              
               <button
                 onClick={() => { setActiveTab('operations'); setActiveSubTab('events'); }}
-                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                className={`group relative py-3 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base transition-all duration-200 rounded-t-lg ${
                   activeTab === 'operations'
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                    ? 'border-primary text-primary bg-primary/5'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                 }`}
+                role="tab"
+                aria-selected={activeTab === 'operations'}
+                aria-controls="operations-panel"
               >
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <Coffee className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span className="hidden sm:inline">Operations</span>
-                  <span className="sm:hidden">Ops</span>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <Coffee className="h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:scale-110" />
+                  <span className="hidden sm:inline font-semibold">Operations</span>
+                  <span className="sm:hidden font-semibold">Ops</span>
                 </div>
+                {activeTab === 'operations' && (
+                  <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                )}
               </button>
+              
               <button
                 onClick={() => { setActiveTab('customers'); setActiveSubTab('users'); }}
-                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                className={`group relative py-3 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base transition-all duration-200 rounded-t-lg ${
                   activeTab === 'customers'
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                    ? 'border-primary text-primary bg-primary/5'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                 }`}
+                role="tab"
+                aria-selected={activeTab === 'customers'}
+                aria-controls="customers-panel"
               >
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <Users className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span className="hidden sm:inline">Customers</span>
-                  <span className="sm:hidden">Customers</span>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <Users className="h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:scale-110" />
+                  <span className="hidden sm:inline font-semibold">Customers</span>
+                  <span className="sm:hidden font-semibold">Customers</span>
                 </div>
+                {activeTab === 'customers' && (
+                  <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                )}
               </button>
+              
               <button
                 onClick={() => { setActiveTab('analytics'); setActiveSubTab('overview'); }}
-                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                className={`group relative py-3 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base transition-all duration-200 rounded-t-lg ${
                   activeTab === 'analytics'
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                    ? 'border-primary text-primary bg-primary/5'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                 }`}
+                role="tab"
+                aria-selected={activeTab === 'analytics'}
+                aria-controls="analytics-panel"
               >
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span className="hidden sm:inline">Analytics</span>
-                  <span className="sm:hidden">Analytics</span>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <TrendingUp className="h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:scale-110" />
+                  <span className="hidden sm:inline font-semibold">Analytics</span>
+                  <span className="sm:hidden font-semibold">Analytics</span>
                 </div>
+                {activeTab === 'analytics' && (
+                  <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                )}
               </button>
+              
               <button
                 onClick={() => { setActiveTab('pos'); setActiveSubTab('pos-system'); }}
-                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                className={`group relative py-3 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base transition-all duration-200 rounded-t-lg ${
                   activeTab === 'pos'
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                    ? 'border-primary text-primary bg-primary/5'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                 }`}
+                role="tab"
+                aria-selected={activeTab === 'pos'}
+                aria-controls="pos-panel"
               >
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <ShoppingCart className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span className="hidden sm:inline">POS</span>
-                  <span className="sm:hidden">POS</span>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:scale-110" />
+                  <span className="hidden sm:inline font-semibold">POS</span>
+                  <span className="sm:hidden font-semibold">POS</span>
                 </div>
+                {activeTab === 'pos' && (
+                  <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                )}
               </button>
+              
               <button
                 onClick={() => { setActiveTab('data'); setActiveSubTab(''); }}
-                className={`py-2 px-2 sm:px-3 border-b-2 font-medium text-xs sm:text-sm transition-colors duration-200 ${
+                className={`group relative py-3 px-3 sm:px-4 border-b-2 font-medium text-sm sm:text-base transition-all duration-200 rounded-t-lg ${
                   activeTab === 'data'
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                    ? 'border-primary text-primary bg-primary/5'
+                    : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                 }`}
+                role="tab"
+                aria-selected={activeTab === 'data'}
+                aria-controls="data-panel"
               >
-                <div className="flex items-center gap-1 sm:gap-2">
-                  <Database className="h-3 w-3 sm:h-4 sm:w-4" />
-                  <span className="hidden sm:inline">Data</span>
-                  <span className="sm:hidden">Data</span>
+                <div className="flex items-center gap-2 sm:gap-3">
+                  <Database className="h-4 w-4 sm:h-5 sm:w-5 transition-transform group-hover:scale-110" />
+                  <span className="hidden sm:inline font-semibold">Data</span>
+                  <span className="sm:hidden font-semibold">Data</span>
                 </div>
+                {activeTab === 'data' && (
+                  <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                )}
               </button>
             </nav>
           </div>
 
           {/* Sub-tabs for grouped functionality */}
           {activeTab === 'operations' && (
-            <div className="border-b border-muted-foreground/20">
-              <nav className="flex space-x-1 px-4">
+            <div className="bg-muted/30 border-b border-border/50">
+              <nav className="flex flex-wrap gap-1 px-4 py-2" role="tablist">
                 {[
-                  { key: 'events', label: 'Events', icon: Calendar },
-                  { key: 'employees', label: 'Staff', icon: Users },
-                  { key: 'shifts', label: 'Shifts', icon: Coffee },
-                  { key: 'inventory', label: 'Inventory', icon: Database }
-                ].map(({ key, label, icon: Icon }) => (
+                  { key: 'events', label: 'Events', icon: Calendar, description: 'Manage coffee events and bookings' },
+                  { key: 'employees', label: 'Staff', icon: Users, description: 'Employee management and roles' },
+                  { key: 'shifts', label: 'Shifts', icon: Coffee, description: 'Schedule and shift management' },
+                  { key: 'inventory', label: 'Inventory', icon: Database, description: 'Stock and product management' }
+                ].map(({ key, label, icon: Icon, description }) => (
                   <button
                     key={key}
                     onClick={() => setActiveSubTab(key)}
-                    className={`py-2 px-3 border-b-2 font-medium text-xs transition-colors duration-200 ${
+                    className={`group relative py-2 px-3 border-b-2 font-medium text-sm transition-all duration-200 rounded-lg ${
                       activeSubTab === key
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                        ? 'border-primary text-primary bg-primary/10 shadow-sm'
+                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                     }`}
+                    role="tab"
+                    aria-selected={activeSubTab === key}
+                    aria-controls={`${key}-panel`}
+                    title={description}
                   >
-                    <div className="flex items-center gap-1">
-                      <Icon className="h-3 w-3" />
-                      <span>{label}</span>
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-4 w-4 transition-transform group-hover:scale-110" />
+                      <span className="font-medium">{label}</span>
                     </div>
+                    {activeSubTab === key && (
+                      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                    )}
                   </button>
                 ))}
               </nav>
@@ -422,26 +470,33 @@ const CompanyDashboard: React.FC = () => {
           )}
 
           {activeTab === 'customers' && (
-            <div className="border-b border-muted-foreground/20">
-              <nav className="flex space-x-1 px-4">
+            <div className="bg-muted/30 border-b border-border/50">
+              <nav className="flex flex-wrap gap-1 px-4 py-2" role="tablist">
                 {[
-                  { key: 'users', label: 'All Users', icon: Users },
-                  { key: 'crm', label: 'CRM Dashboard', icon: BarChart3 },
-                  { key: 'communication', label: 'Communication', icon: MessageSquare }
-                ].map(({ key, label, icon: Icon }) => (
+                  { key: 'users', label: 'All Users', icon: Users, description: 'Manage customer accounts and profiles' },
+                  { key: 'crm', label: 'CRM Dashboard', icon: BarChart3, description: 'Customer relationship management' },
+                  { key: 'communication', label: 'Communication', icon: MessageSquare, description: 'Customer messaging and outreach' }
+                ].map(({ key, label, icon: Icon, description }) => (
                   <button
                     key={key}
                     onClick={() => setActiveSubTab(key)}
-                    className={`py-2 px-3 border-b-2 font-medium text-xs transition-colors duration-200 ${
+                    className={`group relative py-2 px-3 border-b-2 font-medium text-sm transition-all duration-200 rounded-lg ${
                       activeSubTab === key
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                        ? 'border-primary text-primary bg-primary/10 shadow-sm'
+                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                     }`}
+                    role="tab"
+                    aria-selected={activeSubTab === key}
+                    aria-controls={`${key}-panel`}
+                    title={description}
                   >
-                    <div className="flex items-center gap-1">
-                      <Icon className="h-3 w-3" />
-                      <span>{label}</span>
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-4 w-4 transition-transform group-hover:scale-110" />
+                      <span className="font-medium">{label}</span>
                     </div>
+                    {activeSubTab === key && (
+                      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                    )}
                   </button>
                 ))}
               </nav>
@@ -449,26 +504,33 @@ const CompanyDashboard: React.FC = () => {
           )}
 
           {activeTab === 'analytics' && (
-            <div className="border-b border-muted-foreground/20">
-              <nav className="flex space-x-1 px-4">
+            <div className="bg-muted/30 border-b border-border/50">
+              <nav className="flex flex-wrap gap-1 px-4 py-2" role="tablist">
                 {[
-                  { key: 'overview', label: 'Analytics Overview', icon: BarChart3 },
-                  { key: 'customer-analytics', label: 'Customer Analytics', icon: TrendingUp },
-                  { key: 'sales-analytics', label: 'Sales Analytics', icon: DollarSign }
-                ].map(({ key, label, icon: Icon }) => (
+                  { key: 'overview', label: 'Analytics Overview', icon: BarChart3, description: 'Comprehensive business analytics dashboard' },
+                  { key: 'customer-analytics', label: 'Customer Analytics', icon: TrendingUp, description: 'Customer behavior and insights' },
+                  { key: 'sales-analytics', label: 'Sales Analytics', icon: DollarSign, description: 'Sales performance and revenue analysis' }
+                ].map(({ key, label, icon: Icon, description }) => (
                   <button
                     key={key}
                     onClick={() => setActiveSubTab(key)}
-                    className={`py-2 px-3 border-b-2 font-medium text-xs transition-colors duration-200 ${
+                    className={`group relative py-2 px-3 border-b-2 font-medium text-sm transition-all duration-200 rounded-lg ${
                       activeSubTab === key
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                        ? 'border-primary text-primary bg-primary/10 shadow-sm'
+                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                     }`}
+                    role="tab"
+                    aria-selected={activeSubTab === key}
+                    aria-controls={`${key}-panel`}
+                    title={description}
                   >
-                    <div className="flex items-center gap-1">
-                      <Icon className="h-3 w-3" />
-                      <span>{label}</span>
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-4 w-4 transition-transform group-hover:scale-110" />
+                      <span className="font-medium">{label}</span>
                     </div>
+                    {activeSubTab === key && (
+                      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                    )}
                   </button>
                 ))}
               </nav>
@@ -476,25 +538,32 @@ const CompanyDashboard: React.FC = () => {
           )}
 
           {activeTab === 'pos' && (
-            <div className="border-b border-muted-foreground/20">
-              <nav className="flex space-x-1 px-4">
+            <div className="bg-muted/30 border-b border-border/50">
+              <nav className="flex flex-wrap gap-1 px-4 py-2" role="tablist">
                 {[
-                  { key: 'pos-system', label: 'POS System', icon: ShoppingCart },
-                  { key: 'pos-dashboard', label: 'POS Analytics', icon: CreditCard }
-                ].map(({ key, label, icon: Icon }) => (
+                  { key: 'pos-system', label: 'POS System', icon: ShoppingCart, description: 'Point of sale transaction processing' },
+                  { key: 'pos-dashboard', label: 'POS Analytics', icon: CreditCard, description: 'Sales analytics and reporting' }
+                ].map(({ key, label, icon: Icon, description }) => (
                   <button
                     key={key}
                     onClick={() => setActiveSubTab(key)}
-                    className={`py-2 px-3 border-b-2 font-medium text-xs transition-colors duration-200 ${
+                    className={`group relative py-2 px-3 border-b-2 font-medium text-sm transition-all duration-200 rounded-lg ${
                       activeSubTab === key
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                        ? 'border-primary text-primary bg-primary/10 shadow-sm'
+                        : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border hover:bg-muted/50'
                     }`}
+                    role="tab"
+                    aria-selected={activeSubTab === key}
+                    aria-controls={`${key}-panel`}
+                    title={description}
                   >
-                    <div className="flex items-center gap-1">
-                      <Icon className="h-3 w-3" />
-                      <span>{label}</span>
+                    <div className="flex items-center gap-2">
+                      <Icon className="h-4 w-4 transition-transform group-hover:scale-110" />
+                      <span className="font-medium">{label}</span>
                     </div>
+                    {activeSubTab === key && (
+                      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary rounded-full" />
+                    )}
                   </button>
                 ))}
               </nav>
