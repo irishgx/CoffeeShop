@@ -84,8 +84,8 @@ export const DataManagement: React.FC = () => {
       // Calculate total customer spending
       const totalCustomerSpending = customers.reduce((sum, customer) => sum + customer.totalSpent, 0);
       
-      // Calculate inventory value
-      const inventoryValue = inventory.reduce((sum, item) => sum + (item.currentStock * item.unitPrice), 0);
+    // Calculate inventory value
+    const inventoryValue = inventory.reduce((sum, item) => sum + (item.currentStock * item.costPerUnit), 0);
       
       // Calculate data size
       const allData = { employees, shifts, sales, customers, inventory, users, events, quotes };

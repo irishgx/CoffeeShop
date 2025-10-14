@@ -21,7 +21,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContai
 import { customerStorage } from '../utils/customerStorage';
 import { salesStorage } from '../utils/salesStorage';
 import type { Customer } from '../types/customer';
-import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval } from 'date-fns';
+import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
 
 interface CustomerAnalytics {
   customerLifetimeValue: number;

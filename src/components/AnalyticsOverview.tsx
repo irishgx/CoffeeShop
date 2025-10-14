@@ -20,7 +20,7 @@ import { customerStorage } from '../utils/customerStorage';
 import { inventoryStorage } from '../utils/inventoryStorage';
 import { eventsStorage } from '../utils/eventsStorage';
 import { employeeStorage, shiftStorage } from '../utils/jsonStorage';
-import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval } from 'date-fns';
+import { format, subDays, startOfMonth, endOfMonth, eachDayOfInterval, startOfDay, endOfDay } from 'date-fns';
 
 interface AnalyticsOverviewData {
   // Revenue Metrics
@@ -146,14 +146,14 @@ const AnalyticsOverview: React.FC = () => {
       const averageDailySales = currentPeriodRevenue / daysInPeriod;
 
       // Calculate inventory metrics
-      const totalInventoryValue = inventory.reduce((sum, item) => sum + (item.currentStock * item.unitPrice), 0);
+      const totalInventoryValue = inventory.reduce((sum, item) => sum + (item.currentStock * item.costPerUnit), 0);
       const lowStockItems = inventory.filter(item => item.currentStock <= item.minStock).length;
       const inventoryTurnover = totalInventoryValue > 0 ? (currentPeriodRevenue / totalInventoryValue) * 100 : 0;
 
       // Calculate staff metrics
       const totalEmployees = employees.length;
       const activeShifts = shifts.filter(shift => {
-        const shiftDate = new Date(shift.date);
+        const shiftDate = new Date(shift.start);
         return shiftDate.toDateString() === today.toDateString();
       }).length;
 
@@ -176,7 +176,7 @@ const AnalyticsOverview: React.FC = () => {
         customerRetentionRate,
         averageOrderValue,
         totalSales,
-        todaySales,
+        todaySales: todaySalesCount,
         averageDailySales,
         totalInventoryValue,
         lowStockItems,

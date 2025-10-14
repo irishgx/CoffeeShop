@@ -175,7 +175,8 @@ const POSSystem: React.FC = () => {
         name: item.menuItem.name,
         quantity: item.quantity,
         unitPrice: item.menuItem.price,
-        total: item.menuItem.price * item.quantity
+        total: item.menuItem.price * item.quantity,
+        category: item.menuItem.category
       }));
 
       const sale: Omit<Sale, 'id'> = {
