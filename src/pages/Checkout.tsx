@@ -4,23 +4,10 @@ import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 import { CreditCard, MapPin, User, Phone, Mail, ShoppingBag, ArrowLeft, CheckCircle, ArrowRight, Check } from 'lucide-react';
 import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
-import { createOrder, notifyDashboard } from '../api/orders';
+import { createOrder, notifyDashboard, createPaymentIntent } from '../api/orders';
 import { Button } from '../components/ui/Button';
-
-// Analytics helper function
-declare global {
-  interface Window {
-    analytics?: {
-      track: (event: string, properties?: Record<string, any>) => void;
-    };
-  }
-}
-
-const trackEvent = (event: string, properties?: Record<string, any>) => {
-  if (typeof window !== 'undefined' && window.analytics) {
-    window.analytics.track(event, properties);
-  }
-};
+import { FormField, TextInput } from '../components/ui/forms';
+import { analytics } from '../lib/analytics';
 
 interface CustomerInfo {
   firstName: string;
@@ -33,19 +20,13 @@ interface CustomerInfo {
   zipCode: string;
 }
 
-interface PaymentInfo {
-  cardNumber: string;
-  expiryDate: string;
-  cvv: string;
-  cardName: string;
-}
-
 const Checkout: React.FC = () => {
   const navigate = useNavigate();
   const { state: cartState, dispatch: cartDispatch, cartTotal } = useCart();
   const { state: authState } = useAuth();
   const stripe = useStripe();
   const elements = useElements();
+  const MOCK_PAYMENTS = import.meta.env.VITE_MOCK_PAYMENTS === 'true';
   
   // Ensure the page is scrolled to the top on mount/navigation
   useEffect(() => {
@@ -57,6 +38,7 @@ const Checkout: React.FC = () => {
   const [step, setStep] = useState<'info' | 'payment' | 'confirmation'>('info');
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderId, setOrderId] = useState<string>('');
+  const [paymentError, setPaymentError] = useState<string>('');
   
   const [customerInfo, setCustomerInfo] = useState<CustomerInfo>({
     firstName: authState.user?.firstName || '',
@@ -69,13 +51,7 @@ const Checkout: React.FC = () => {
     zipCode: ''
   });
   
-  // Deprecated local card storage: handled by Stripe Elements now
-  const [paymentInfo, setPaymentInfo] = useState<PaymentInfo>({
-    cardNumber: '',
-    expiryDate: '',
-    cvv: '',
-    cardName: ''
-  });
+  // Stripe Elements handles card data; no local storage of sensitive fields
 
   const [orderType, setOrderType] = useState<'pickup' | 'delivery'>('pickup');
   const [deliveryFee] = useState(2.99);
@@ -96,86 +72,58 @@ const Checkout: React.FC = () => {
     setCustomerInfo(prev => ({ ...prev, [field]: value }));
   };
 
-  const handlePaymentInfoChange = (field: keyof PaymentInfo, value: string) => {
-    setPaymentInfo(prev => ({ ...prev, [field]: value }));
-  };
-
-  const formatCardNumber = (value: string) => {
-    const v = value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
-    const matches = v.match(/\d{4,16}/g);
-    const match = matches && matches[0] || '';
-    const parts = [];
-    for (let i = 0, len = match.length; i < len; i += 4) {
-      parts.push(match.substring(i, i + 4));
-    }
-    if (parts.length) {
-      return parts.join(' ');
-    } else {
-      return v;
-    }
-  };
-
-  const formatExpiryDate = (value: string) => {
-    const v = value.replace(/\D/g, '');
-    if (v.length >= 2) {
-      return v.substring(0, 2) + '/' + v.substring(2, 4);
-    }
-    return v;
-  };
-
-  const handlePaymentInfoChangeFormatted = (field: keyof PaymentInfo, value: string) => {
-    let formattedValue = value;
-    if (field === 'cardNumber') {
-      formattedValue = formatCardNumber(value);
-    } else if (field === 'expiryDate') {
-      formattedValue = formatExpiryDate(value);
-    } else if (field === 'cvv') {
-      formattedValue = value.replace(/\D/g, '').substring(0, 4);
-    }
-    setPaymentInfo(prev => ({ ...prev, [field]: formattedValue }));
-  };
+  // No paymentInfo change handlers needed with Elements
 
   const handleNextStep = async () => {
     if (step === 'info') {
-      trackEvent('continue_to_payment_click');
+      analytics.track('continue_to_payment_click');
       setStep('payment');
     } else if (step === 'payment') {
-      trackEvent('place_order_click');
+      analytics.track('place_order_click');
       await processOrder();
     }
   };
 
   const processOrder = async () => {
     setIsProcessing(true);
+    setPaymentError('');
     
     try {
-      if (!stripe || !elements) {
-        throw new Error('Stripe not initialized');
-      }
-
       // Track order submission attempt
-      trackEvent('order_submit_attempt', { 
-        orderId: null, 
-        amount: total, 
-        items: cartState.items.length 
+      analytics.track('order_submit_attempt', {
+        orderId: null,
+        amount: total,
+        items: cartState.items.length
       });
       
-      // Create PaymentMethod via Stripe (tokenization)
-      const cardElement = elements.getElement(CardElement);
-      if (!cardElement) throw new Error('Card element not found');
-      const pmResult = await stripe.createPaymentMethod({
-        type: 'card',
-        card: cardElement,
-        billing_details: {
-          name: `${customerInfo.firstName} ${customerInfo.lastName}`.trim() || undefined,
-          email: customerInfo.email || undefined,
-          phone: customerInfo.phone || undefined,
-        },
-      });
-      if (pmResult.error) {
-        throw new Error(pmResult.error.message || 'Payment method creation failed');
+      // Obtain a payment method id
+      let paymentMethodId = `pm_mock_${Date.now()}`;
+      if (!MOCK_PAYMENTS) {
+        if (!stripe || !elements) throw new Error('Stripe not initialized');
+        const cardElement = elements.getElement(CardElement);
+        if (!cardElement) throw new Error('Card element not found');
+        const pmResult = await stripe.createPaymentMethod({
+          type: 'card',
+          card: cardElement,
+          billing_details: {
+            name: `${customerInfo.firstName} ${customerInfo.lastName}`.trim() || undefined,
+            email: customerInfo.email || undefined,
+            phone: customerInfo.phone || undefined,
+          },
+        });
+        if (pmResult.error) throw new Error(pmResult.error.message || 'Payment method creation failed');
+        paymentMethodId = pmResult.paymentMethod!.id;
+
+        // Create/confirm payment intent on server
+        const pi = await createPaymentIntent({ amountInCents: Math.round(total * 100), paymentMethodId });
+        if (pi.status === 'requires_action' && pi.clientSecret) {
+          const confirm = await stripe.confirmCardPayment(pi.clientSecret);
+          if (confirm.error) throw new Error(confirm.error.message || 'Authentication failed');
+          if (confirm.paymentIntent?.status !== 'succeeded') throw new Error('Payment not completed');
+        } else if (pi.status !== 'succeeded') {
+          throw new Error('Payment failed to complete');
+        }
       }
-      const paymentMethodId = pmResult.paymentMethod?.id as string;
 
       // Create order via API with paymentMethodId only
       const orderData = {
@@ -186,7 +134,7 @@ const Checkout: React.FC = () => {
         tax,
         delivery: orderType === 'delivery' ? deliveryFee : 0,
         total,
-        paymentMethod: paymentMethodId
+        paymentMethodId
       };
       
       const { orderId: newOrderId } = await createOrder(orderData);
@@ -219,10 +167,10 @@ const Checkout: React.FC = () => {
       cartDispatch({ type: 'TOGGLE_CART' });
       
       // Track successful order placement
-      trackEvent('order_submit_success', { 
-        orderId: newOrderId, 
-        amount: total, 
-        items: cartState.items.length 
+      analytics.track('order_submit_success', {
+        orderId: newOrderId,
+        amount: total,
+        items: cartState.items.length
       });
       
       // Navigate to order confirmation page
@@ -232,15 +180,15 @@ const Checkout: React.FC = () => {
       console.error('Order processing failed:', error);
       
       // Track failed order submission
-      trackEvent('order_submit_failure', { 
-        orderId: null, 
-        amount: total, 
+      analytics.track('order_submit_failure', {
+        orderId: null,
+        amount: total,
         items: cartState.items.length,
         error: error instanceof Error ? error.message : 'Unknown error'
       });
       
-      // Show error message (in a real app, this would be a toast notification)
-      alert('Failed to process your order. Please try again.');
+      // Show inline error message
+      setPaymentError(error instanceof Error ? error.message : 'Failed to process your order. Please try again.');
       
     } finally {
       setIsProcessing(false);
@@ -273,57 +221,41 @@ const Checkout: React.FC = () => {
                 </h2>
                 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
-                      First Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={customerInfo.firstName}
-                      onChange={(e) => handleCustomerInfoChange('firstName', e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
-                      required
-                    />
+                    <FormField label="First Name" required>
+                      <TextInput
+                        type="text"
+                        value={customerInfo.firstName}
+                        onChange={(e) => handleCustomerInfoChange('firstName', e.target.value)}
+                        required
+                      />
+                    </FormField>
+                    <FormField label="Last Name" required>
+                      <TextInput
+                        type="text"
+                        value={customerInfo.lastName}
+                        onChange={(e) => handleCustomerInfoChange('lastName', e.target.value)}
+                        required
+                      />
+                    </FormField>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
-                      Last Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={customerInfo.lastName}
-                      onChange={(e) => handleCustomerInfoChange('lastName', e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
-                      required
-                    />
-                  </div>
-                </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
-                      Email *
-                    </label>
-                    <input
+                  <FormField label="Email" required>
+                    <TextInput
                       type="email"
                       value={customerInfo.email}
                       onChange={(e) => handleCustomerInfoChange('email', e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                       required
                     />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
-                      Phone *
-                    </label>
-                    <input
+                  </FormField>
+                  <FormField label="Phone" required>
+                    <TextInput
                       type="tel"
                       value={customerInfo.phone}
                       onChange={(e) => handleCustomerInfoChange('phone', e.target.value)}
-                      className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                       required
                     />
-                  </div>
+                  </FormField>
                 </div>
 
                 {/* Order Type */}
@@ -364,55 +296,39 @@ const Checkout: React.FC = () => {
                 {orderType === 'delivery' && (
                   <div className="space-y-4">
                     <h3 className="text-lg font-medium">Delivery Address</h3>
-                    <div>
-                      <label className="block text-sm font-medium text-foreground mb-2">
-                        Street Address *
-                      </label>
-                      <input
+                    <FormField label="Street Address" required>
+                      <TextInput
                         type="text"
                         value={customerInfo.address}
                         onChange={(e) => handleCustomerInfoChange('address', e.target.value)}
-                        className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
                         required
                       />
-                    </div>
+                    </FormField>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">
-                          City *
-                        </label>
-                        <input
+                      <FormField label="City" required>
+                        <TextInput
                           type="text"
                           value={customerInfo.city}
                           onChange={(e) => handleCustomerInfoChange('city', e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                           required
                         />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">
-                          State *
-                        </label>
-                        <input
+                      </FormField>
+                      <FormField label="State" required>
+                        <TextInput
                           type="text"
                           value={customerInfo.state}
                           onChange={(e) => handleCustomerInfoChange('state', e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                           required
                         />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">
-                          ZIP Code *
-                        </label>
-                        <input
+                      </FormField>
+                      <FormField label="ZIP Code" required>
+                        <TextInput
                           type="text"
                           value={customerInfo.zipCode}
                           onChange={(e) => handleCustomerInfoChange('zipCode', e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                           required
                         />
-                      </div>
+                      </FormField>
                     </div>
                   </div>
                 )}
@@ -426,6 +342,12 @@ const Checkout: React.FC = () => {
                   Payment Information
                 </h2>
                 
+                {paymentError && (
+                  <div className="mb-4 rounded-lg p-3 text-sm text-red-700 bg-red-50">
+                    {paymentError}
+                  </div>
+                )}
+
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-2">

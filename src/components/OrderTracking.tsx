@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { Search, Clock, MapPin, CreditCard, Eye, History, User } from 'lucide-react';
+import { FormField, SearchInput } from './ui/forms';
 
 interface Order {
   id: string;
@@ -103,22 +104,15 @@ const OrderTracking: React.FC = () => {
         </div>
 
         <form onSubmit={handleTrackOrder} className="space-y-4">
-          <div>
-            <label htmlFor="orderId" className="block text-sm font-medium text-foreground mb-2">
-              Order ID
-            </label>
-            <div className="relative">
-              <input
-                type="text"
-                id="orderId"
-                value={orderId}
-                onChange={(e) => setOrderId(e.target.value)}
-                placeholder="e.g., ORD-1234567890"
-                className="w-full px-4 py-3 pl-10 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
-              />
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            </div>
-          </div>
+          <FormField label="Order ID">
+            <SearchInput
+              type="text"
+              value={orderId}
+              onChange={(e) => setOrderId(e.target.value)}
+              placeholder="e.g., ORD-1234567890"
+              icon={<Search />}
+            />
+          </FormField>
 
           {error && (
             <div className="text-red-600 text-sm bg-red-50 rounded-lg p-3 border-0">

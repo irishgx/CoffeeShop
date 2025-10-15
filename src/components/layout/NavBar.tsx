@@ -357,9 +357,9 @@ const NavBar = () => {
                   )}
                 </div>
               ) : (
-                <Button to="/login" variant="ghost" size="sm" onClick={handleSignInClick} className="text-muted-foreground hover:text-foreground">
+                <Link to="/login" className={`no-underline hover:no-underline ${navLinkClasses(false)}`} onClick={handleSignInClick}>
                   Sign In
-                </Button>
+                </Link>
               )}
 
               {/* Theme Toggle */}

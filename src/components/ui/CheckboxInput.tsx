@@ -19,16 +19,16 @@ export const CheckboxInput = forwardRef<HTMLInputElement, CheckboxInputProps>(
             name={name}
             type="checkbox"
             ref={ref}
-            className={`h-4 w-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 ${
-              error ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'
-            } dark:bg-gray-700 dark:checked:bg-primary-600`}
+            className={`h-4 w-4 rounded border border-input text-primary-600 focus:ring-primary-500 ${
+              error ? 'border-red-500' : ''
+            } bg-background focus:border-primary-500 transition-colors`}
             {...props}
           />
         </div>
         <div className="ml-3">
           <label
             htmlFor={name}
-            className={`text-sm font-medium text-gray-700 dark:text-gray-300 whitespace-nowrap ${labelClassName} ${
+            className={`text-sm font-medium text-foreground whitespace-nowrap ${labelClassName} ${
               error ? 'text-red-600 dark:text-red-400' : ''
             }`}
           >

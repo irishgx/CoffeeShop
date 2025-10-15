@@ -1,47 +1,40 @@
-// src/components/ui/forms/TextInput.tsx
-import type { UseFormRegister, FieldValues, FieldError, FieldPath } from 'react-hook-form';
-import { Form } from 'react-bootstrap';
+import * as React from 'react';
+import { cn } from '../../../lib/utils';
 
-interface TextInputProps<TFieldValues extends FieldValues> {
-  label: string;
-  name: FieldPath<TFieldValues>;
-  register: UseFormRegister<TFieldValues>;
-  error?: FieldError;
-  placeholder?: string;
-  type?: string;
-  className?: string;
-  autoComplete?: string;
-  readOnly?: boolean;
+export interface TextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  variant?: 'default' | 'search';
+  icon?: React.ReactNode;
 }
 
-const TextInput = <TFieldValues extends FieldValues>({
-  label,
-  name,
-  register,
-  error,
-  placeholder,
-  type = 'text',
-  className,
-  autoComplete,
-  readOnly,
-}: TextInputProps<TFieldValues>) => {
-  return (
-    <Form.Group controlId={name} className="mb-3">
-      <Form.Label className="sr-only">{label}</Form.Label>
-      <Form.Control
-        type={type}
-        placeholder={placeholder || label}
-        {...register(name)}
-        isInvalid={!!error}
-        className={className}
-        autoComplete={autoComplete}
-        readOnly={readOnly}
+const TextInput = React.forwardRef<HTMLInputElement, TextInputProps>(
+  ({ className, variant = 'default', icon, ...props }, ref) => {
+    const baseClasses = "w-full py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input transition-colors";
+    
+    if (variant === 'search' && icon) {
+      return (
+        <div className="relative">
+          <div className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none flex items-center justify-center z-10">
+            {icon}
+          </div>
+          <input
+            className={cn(baseClasses, "pl-10 pr-3", className)}
+            ref={ref}
+            {...props}
+          />
+        </div>
+      );
+    }
+    
+    return (
+      <input
+        className={cn(baseClasses, "px-3", className)}
+        ref={ref}
+        {...props}
       />
-      <Form.Control.Feedback type="invalid">
-        {error?.message}
-      </Form.Control.Feedback>
-    </Form.Group>
-  );
-};
+    );
+  }
+);
 
-export default TextInput;
+TextInput.displayName = "TextInput";
+
+export { TextInput };

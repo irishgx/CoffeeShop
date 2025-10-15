@@ -22,7 +22,7 @@ export interface CreateOrderRequest {
   tax: number;
   delivery: number;
   total: number;
-  paymentMethod: string; // Stripe paymentMethodId (tokenized)
+  paymentMethodId: string; // Stripe paymentMethodId (tokenized)
 }
 
 export interface CreateOrderResponse {
@@ -30,6 +30,32 @@ export interface CreateOrderResponse {
   status: string;
   message: string;
 }
+
+export interface CreatePaymentIntentRequest {
+  amountInCents: number; // integer smallest currency unit
+  paymentMethodId: string;
+}
+
+export interface CreatePaymentIntentResponse {
+  clientSecret: string;
+  status: 'requires_confirmation' | 'succeeded' | 'requires_action';
+}
+
+// Mock createPaymentIntent to scaffold server-side shape
+export const createPaymentIntent = async (
+  data: CreatePaymentIntentRequest
+): Promise<CreatePaymentIntentResponse> => {
+  // Call Vercel serverless function
+  const res = await fetch('/api/stripe/create-payment-intent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    throw new Error('Failed to create payment intent');
+  }
+  return await res.json();
+};
 
 // Simulate API endpoint
 export const createOrder = async (orderData: CreateOrderRequest): Promise<CreateOrderResponse> => {

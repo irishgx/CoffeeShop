@@ -435,27 +435,36 @@ const CustomerAnalytics: React.FC = () => {
                 <Legend />
                 <Line 
                   yAxisId="left"
-                  type="monotone" 
+                  type="linear" 
                   dataKey="newCustomers" 
-                  stroke="hsl(var(--primary))" 
+                  stroke="#3b82f6" 
                   strokeWidth={2}
                   name="New Customers"
+                  dot={{ fill: '#3b82f6', stroke: '#3b82f6', strokeWidth: 2, r: 4 }}
+                  activeDot={{ r: 6, stroke: '#3b82f6', strokeWidth: 2, fill: '#3b82f6' }}
+                  connectNulls={false}
                 />
                 <Line 
                   yAxisId="right"
-                  type="monotone" 
+                  type="linear" 
                   dataKey="revenue" 
-                  stroke="hsl(var(--secondary))" 
+                  stroke="#10b981" 
                   strokeWidth={2}
                   name="Revenue"
+                  dot={{ fill: '#10b981', stroke: '#10b981', strokeWidth: 2, r: 4 }}
+                  activeDot={{ r: 6, stroke: '#10b981', strokeWidth: 2, fill: '#10b981' }}
+                  connectNulls={false}
                 />
                 <Line 
                   yAxisId="left"
-                  type="monotone" 
+                  type="linear" 
                   dataKey="orders" 
-                  stroke="hsl(var(--accent))" 
+                  stroke="#f59e0b" 
                   strokeWidth={2}
                   name="Orders"
+                  dot={{ fill: '#f59e0b', stroke: '#f59e0b', strokeWidth: 2, r: 4 }}
+                  activeDot={{ r: 6, stroke: '#f59e0b', strokeWidth: 2, fill: '#f59e0b' }}
+                  connectNulls={false}
                 />
               </LineChart>
             </ResponsiveContainer>

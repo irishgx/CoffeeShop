@@ -1,3 +1,40 @@
+## Payments (Stripe) - Mock and Live Modes
+
+This app is wired to use Stripe Elements for secure payment collection, with a mock mode for development/demos when you don’t want to process real payments yet.
+
+### Environment Variables
+
+Create `.env.local` at the project root:
+
+```
+VITE_STRIPE_PUBLISHABLE_KEY=pk_test_1234567890abcdef
+VITE_MOCK_PAYMENTS=true
+```
+
+- `VITE_MOCK_PAYMENTS=true` skips real Stripe calls and uses a mock payment method id.
+- Set `VITE_MOCK_PAYMENTS=false` (or remove it) when ready to test live tokenization.
+
+On Vercel, set:
+
+```
+STRIPE_SECRET_KEY=sk_test_...
+```
+
+### How it Works
+
+- Client renders a `CardElement` (Stripe Elements) on the checkout page.
+- Live mode: Creates a PaymentMethod, calls serverless function `/api/stripe/create-payment-intent` to create/confirm a PaymentIntent, and then creates the order.
+- Mock mode: Skips PaymentMethod + PaymentIntent and uses a mock `paymentMethodId`.
+
+### Restart Dev Server
+
+Any time you change `.env.local`:
+
+```
+Ctrl + C
+npm run dev
+```
+
 # ☕ Coffee Shop Website
 
 A modern, responsive coffee shop website built with React, TypeScript, and Tailwind CSS.

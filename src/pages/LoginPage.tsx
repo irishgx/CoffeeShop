@@ -39,6 +39,11 @@ const LoginPage: React.FC = () => {
 
   const from = (location.state as LocationState)?.from?.pathname || '/';
 
+  // Scroll to top on page load
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+  }, []);
+
   // Handle redirect after successful login
   useEffect(() => {
     if (state.isAuthenticated && state.user) {
@@ -109,7 +114,7 @@ const LoginPage: React.FC = () => {
             <div className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center text-sm">
-            <span className="px-2 bg-card text-muted-foreground">
+            <span className="px-2 bg-transparent text-muted-foreground">
               Or continue with
             </span>
           </div>

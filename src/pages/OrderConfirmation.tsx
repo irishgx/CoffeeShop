@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { CheckCircle, ArrowLeft, Download, Mail, Clock, MapPin, CreditCard } from 'lucide-react';
+import { analytics } from '../lib/analytics';
 
 interface Order {
   id: string;
@@ -44,9 +45,7 @@ const OrderConfirmation: React.FC = () => {
       if (foundOrder) {
         setOrder(foundOrder);
         // Track successful order confirmation view
-        if (typeof window !== 'undefined' && window.analytics) {
-          window.analytics.track('order_confirmation_viewed', { orderId });
-        }
+        analytics.track('order_confirmation_viewed', { orderId });
       } else {
         // Order not found, redirect to menu
         navigate('/menu');
