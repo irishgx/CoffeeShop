@@ -6,6 +6,7 @@ import { useHasRole } from '../../hooks/useHasRole';
 import { Sun, Moon, Menu, X, ShoppingCart, ChevronDown, Coffee, LogIn, LogOut, User, LayoutDashboard, Key, ShoppingBag, Clock, CupSoda } from 'lucide-react';
 import CartButton from '../cart/CartButton';
 import PasswordChangeModal from '../PasswordChangeModal';
+import { Button } from '../ui/Button';
 
 // Analytics helper function
 declare global {
@@ -184,6 +185,7 @@ const NavBar = () => {
                   className={`group flex items-center no-underline hover:no-underline ${navLinkClasses(isCompanyActive)}`}
                   aria-expanded={companyDropdownOpen}
                   aria-haspopup="true"
+                  aria-controls="company-menu"
                 >
                   Company
                   <ChevronDown aria-hidden="true" className={`h-4 w-4 ml-1 transition-transform transition-opacity duration-200 ease-out transform-gpu will-change-transform opacity-80 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${companyDropdownOpen ? 'rotate-45 scale-110' : 'rotate-0 scale-100'} motion-reduce:rotate-0 motion-reduce:scale-100`} />
@@ -192,6 +194,7 @@ const NavBar = () => {
                   <div
                     className="absolute left-0 mt-2 w-max rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95"
                     role="menu"
+                    id="company-menu"
                   >
                     <div className="py-1 space-y-1 p-1">
                       <Link to="/about" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>About Us</Link>
@@ -205,14 +208,14 @@ const NavBar = () => {
 
               <Link to="/events" className={`no-underline hover:no-underline ${navLinkClasses(currentPath === '/events')}`}>Events</Link>
 
-              <Link
+              <Button
                 to="/menu"
                 onClick={handleOrderNowClick}
-                className="group inline-flex items-center justify-center px-6 py-2.5 rounded-lg text-base font-bold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 no-underline shadow-md hover:shadow-lg transform hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.98]"
+                className="group px-6 py-2.5 text-base font-bold shadow-md hover:shadow-lg transform hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.98]"
               >
                 <CupSoda className="w-4 h-4 mr-2 text-primary-foreground transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1 group-hover:text-amber-300 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:translate-y-0" />
                 <span>Order Now</span>
-              </Link>
+              </Button>
             </div>
 
             {/* Visual Separator */}
@@ -240,13 +243,14 @@ const NavBar = () => {
                     className="group flex items-center p-2 rounded-lg text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
                     aria-expanded={userDropdownOpen}
                     aria-haspopup="true"
+                    aria-controls="user-menu"
                   >
                     <User className="h-5 w-5" />
                     <span className="ml-2 text-base font-medium hidden lg:block">{getDisplayName(authState.user)}</span>
                     <ChevronDown aria-hidden="true" className={`h-4 w-4 ml-1 transition-transform transition-opacity duration-200 ease-out transform-gpu will-change-transform opacity-80 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${userDropdownOpen ? 'rotate-45 scale-110' : 'rotate-0 scale-100'} motion-reduce:rotate-0 motion-reduce:scale-100`} />
                   </button>
                   {userDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95 overflow-hidden">
+                    <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95 overflow-hidden" id="user-menu" role="menu">
                       <div className="py-1.5">
                         <div className="px-4 py-2.5 border-b border-border">
                           <div className="text-sm font-medium text-card-foreground truncate">{getDisplayName(authState.user)}</div>
@@ -286,41 +290,43 @@ const NavBar = () => {
                   )}
                 </div>
               ) : (
-                <Link
-                  to="/login"
-                  onClick={handleSignInClick}
-                  className={`no-underline hover:no-underline ${navLinkClasses(false)}`}
-                >
+                <Button to="/login" variant="ghost" size="sm" onClick={handleSignInClick} className="text-muted-foreground hover:text-foreground">
                   Sign In
-                </Link>
+                </Button>
               )}
 
               {/* Theme Toggle */}
-              <button
+              <Button
                 onClick={toggleTheme}
-                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
+                variant="ghost"
+                size="sm"
+                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50"
                 aria-label="Toggle theme"
               >
                 {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-              </button>
+              </Button>
             </div>
           </div>
 
           <div className="flex items-center space-x-2 md:hidden">
             <CartButton />
-            <button
+            <Button
               type="button"
-              className="p-2 sm:p-3 rounded-lg text-muted-foreground hover:bg-muted focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring"
+              variant="ghost"
+              size="sm"
+              className="p-2 sm:p-3 rounded-lg text-muted-foreground hover:bg-muted"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-controls="mobile-menu"
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <X className="h-5 w-5 sm:h-6 sm:w-6" /> : <Menu className="h-5 w-5 sm:h-6 sm:w-6" />}
-            </button>
+            </Button>
           </div>
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden fixed inset-x-0 top-16 bg-background/95 backdrop-blur-md shadow-lg border-t border-border max-h-[calc(100vh-4rem)] overflow-y-auto">
+          <div className="md:hidden fixed inset-x-0 top-16 bg-background/95 backdrop-blur-md shadow-lg border-t border-border max-h-[calc(100vh-4rem)] overflow-y-auto" id="mobile-menu">
             <div className="pt-3 pb-4 space-y-2 px-4">
               <Link to="/about" className={mobileLinkClasses(currentPath === '/about')} onClick={() => setMobileMenuOpen(false)}>About Us</Link>
               <Link to="/blog" className={mobileLinkClasses(currentPath === '/blog')} onClick={() => setMobileMenuOpen(false)}>Blog</Link>
