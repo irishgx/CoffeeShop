@@ -182,7 +182,7 @@ export const DataManagement: React.FC = () => {
 
       {/* Data Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card p-6 rounded-lg shadow-sm border">
+        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Total Records</p>
@@ -194,7 +194,7 @@ export const DataManagement: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-card p-6 rounded-lg shadow-sm border">
+        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Total Revenue</p>
@@ -204,7 +204,7 @@ export const DataManagement: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-card p-6 rounded-lg shadow-sm border">
+        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Inventory Value</p>
@@ -214,7 +214,7 @@ export const DataManagement: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-card p-6 rounded-lg shadow-sm border">
+        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Data Size</p>
@@ -226,7 +226,7 @@ export const DataManagement: React.FC = () => {
       </div>
 
       {/* Detailed Data Statistics */}
-      <div className="bg-card p-6 rounded-lg shadow-sm border">
+      <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
         <h3 className="text-lg font-semibold text-foreground mb-4">Data Breakdown</h3>
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
           <div className="text-center">
@@ -348,7 +348,7 @@ export const DataManagement: React.FC = () => {
 
       {/* Action Buttons */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-card p-6 rounded-lg shadow-sm border">
+        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
           <div className="text-center">
             <div className="p-3 bg-blue-100 rounded-full w-fit mx-auto mb-4">
               <Download className="h-6 w-6 text-blue-600" />
@@ -366,7 +366,7 @@ export const DataManagement: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-card p-6 rounded-lg shadow-sm border">
+        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
           <div className="text-center">
             <div className="p-3 bg-green-100 rounded-full w-fit mx-auto mb-4">
               <Upload className="h-6 w-6 text-green-600" />
@@ -384,7 +384,7 @@ export const DataManagement: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-card p-6 rounded-lg shadow-sm border">
+        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
           <div className="text-center">
             <div className="p-3 bg-red-100 rounded-full w-fit mx-auto mb-4">
               <Trash2 className="h-6 w-6 text-red-600" />

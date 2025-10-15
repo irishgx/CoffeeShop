@@ -16,6 +16,7 @@ import CustomerAnalytics from '../components/CustomerAnalytics';
 import CustomerCommunication from '../components/CustomerCommunication';
 import POSSystem from '../components/POSSystem';
 import POSDashboard from '../components/POSDashboard';
+import OrderManagement from '../components/OrderManagement';
 import NotificationSystem from '../components/NotificationSystem';
 import { employeeStorage } from '../utils/jsonStorage';
 import { eventsStorage } from '../utils/eventsStorage';
@@ -91,6 +92,49 @@ const CompanyDashboard: React.FC = () => {
   const [shifts, setShifts] = useState<Shift[]>([]);
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
+  const [newOrderNotification, setNewOrderNotification] = useState<{ orderId: string; timestamp: string } | null>(null);
+
+  // Listen for new order notifications
+  useEffect(() => {
+    const handleNewOrder = (event: CustomEvent) => {
+      const { orderId } = event.detail;
+      setNewOrderNotification({ orderId, timestamp: new Date().toISOString() });
+      
+      // Auto-hide notification after 5 seconds
+      setTimeout(() => {
+        setNewOrderNotification(null);
+      }, 5000);
+    };
+
+    // Listen for custom new-order events
+    window.addEventListener('new-order', handleNewOrder as EventListener);
+    
+    // Also poll for notifications in localStorage (fallback)
+    const pollNotifications = () => {
+      const notifications = JSON.parse(localStorage.getItem('dashboard-notifications') || '[]');
+      const latestNotification = notifications[notifications.length - 1];
+      
+      if (latestNotification && latestNotification.type === 'new-order') {
+        const lastSeen = localStorage.getItem('last-seen-notification');
+        if (!lastSeen || latestNotification.timestamp > lastSeen) {
+          setNewOrderNotification({ 
+            orderId: latestNotification.orderId, 
+            timestamp: latestNotification.timestamp 
+          });
+          localStorage.setItem('last-seen-notification', latestNotification.timestamp);
+        }
+      }
+    };
+
+    // Poll every 2 seconds
+    const interval = setInterval(pollNotifications, 2000);
+    pollNotifications(); // Initial check
+
+    return () => {
+      window.removeEventListener('new-order', handleNewOrder as EventListener);
+      clearInterval(interval);
+    };
+  }, []);
 
   // Load employees for the shifts tab
   useEffect(() => {
@@ -301,6 +345,36 @@ const CompanyDashboard: React.FC = () => {
           </div>
         </div>
 
+        {/* New Order Notification */}
+        {newOrderNotification && (
+          <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg shadow-sm animate-in slide-in-from-top-2 duration-300">
+            <div className="flex items-center">
+              <div className="flex-shrink-0">
+                <ShoppingCart className="h-5 w-5 text-green-400" />
+              </div>
+              <div className="ml-3">
+                <p className="text-sm font-medium text-green-800">
+                  New Order Received!
+                </p>
+                <p className="text-sm text-green-700">
+                  Order #{newOrderNotification.orderId} has been placed and is ready for processing.
+                </p>
+              </div>
+              <div className="ml-auto pl-3">
+                <button
+                  onClick={() => setNewOrderNotification(null)}
+                  className="text-green-400 hover:text-green-600"
+                >
+                  <span className="sr-only">Dismiss</span>
+                  <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Main Navigation Tabs */}
         <div className="mb-8">
           <div className="border-b border-border bg-card/50 backdrop-blur-sm">
@@ -441,7 +515,8 @@ const CompanyDashboard: React.FC = () => {
                   { key: 'events', label: 'Events', icon: Calendar, description: 'Manage coffee events and bookings' },
                   { key: 'employees', label: 'Staff', icon: Users, description: 'Employee management and roles' },
                   { key: 'shifts', label: 'Shifts', icon: Coffee, description: 'Schedule and shift management' },
-                  { key: 'inventory', label: 'Inventory', icon: Database, description: 'Stock and product management' }
+                  { key: 'inventory', label: 'Inventory', icon: Database, description: 'Stock and product management' },
+                  { key: 'orders', label: 'Orders', icon: Receipt, description: 'Manage customer orders and fulfillment' }
                 ].map(({ key, label, icon: Icon, description }) => (
                   <button
                     key={key}
@@ -813,6 +888,7 @@ const CompanyDashboard: React.FC = () => {
               </div>
             )}
             {activeSubTab === 'inventory' && <InventoryManagement />}
+            {activeSubTab === 'orders' && <OrderManagement />}
           </div>
         )}
 

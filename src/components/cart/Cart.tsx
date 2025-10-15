@@ -1,8 +1,10 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { X, Plus, Minus, ShoppingCart } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
 
 const Cart: React.FC = () => {
+  const navigate = useNavigate();
   const { state, dispatch, cartTotal } = useCart();
   const { items, isOpen } = state;
 
@@ -118,7 +120,8 @@ const Cart: React.FC = () => {
                 <div className="mt-6">
                   <button
                     onClick={() => {
-                      // Handle checkout
+                      dispatch({ type: 'TOGGLE_CART' });
+                      navigate('/checkout');
                     }}
                     className="group w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 shadow-md"
                   >

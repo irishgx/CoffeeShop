@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import Hero from '../components/Hero';
 import VisitUsSection from '../components/VisitUsSection';
 import { getTodaysSchedule } from '../utils/scheduleUtils';
-import { MapPin, BookOpen, Utensils, Mail } from 'lucide-react';
+import { MapPin, BookOpen, Utensils, Mail, ShoppingBag } from 'lucide-react';
 import visitUsLocations from '../components/visitUsLocations';
 
 // --- Constants and Utilities ---
@@ -203,8 +203,8 @@ const Home: React.FC = () => {
             className="group flex-1 inline-flex items-center justify-center px-3 py-2.5 sm:px-4 sm:py-3 text-sm sm:text-base font-semibold text-white bg-primary rounded-lg shadow-md hover:bg-primary/90 active:bg-primary/95 transition-all duration-200 mobile-action-button"
           >
             <span className="flex items-center">
-              <Utensils 
-                className="mr-1.5 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5 transition-transform duration-300 ease-in-out group-hover:-rotate-[18deg] group-hover:scale-110 mobile-action-button-icon" 
+              <ShoppingBag 
+                className="mr-1.5 sm:mr-2 h-4 w-4 sm:h-5 sm:w-5 transition-all duration-300 ease-in-out group-hover:scale-110 group-hover:-translate-y-0.5 group-hover:text-amber-300 mobile-action-button-icon" 
                 aria-hidden="true" 
               />
               <span className="hidden sm:inline">Order Now</span>

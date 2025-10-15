@@ -236,7 +236,7 @@ const POSSystem: React.FC = () => {
           </div>
           
           {/* Search and Category Filter */}
-          <div className="bg-card/50 backdrop-blur-sm rounded-xl p-4 mb-6 shadow-sm border border-border/50">
+          <div className="p-4 mb-6 rounded-xl hover:bg-muted/50 transition-colors border-b border-muted-foreground/10 last:border-b-0">
             <div className="flex flex-col sm:flex-row gap-4">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
@@ -267,7 +267,7 @@ const POSSystem: React.FC = () => {
           </div>
 
           {/* Customer Search */}
-          <div className="bg-card/30 backdrop-blur-sm rounded-xl p-4 mb-6 shadow-sm border border-border/30">
+          <div className="p-4 mb-6 rounded-xl hover:bg-muted/50 transition-colors border-b border-muted-foreground/10 last:border-b-0">
             <div className="relative">
               <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
               <input
@@ -304,7 +304,7 @@ const POSSystem: React.FC = () => {
           {filteredMenuItems.map(item => (
             <div
               key={item.id}
-              className="group bg-card/80 backdrop-blur-sm p-4 rounded-xl shadow-sm hover:shadow-lg transition-all duration-300 cursor-pointer border border-border/50 hover:border-primary/30 hover:scale-[1.02] flex flex-col min-h-[160px]"
+              className="group bg-card p-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-[1.02] flex flex-col min-h-[160px]"
               onClick={() => addToCart(item)}
             >
               <div className="flex justify-between items-start mb-3 min-h-[2.5rem]">

@@ -3,9 +3,24 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTheme } from '../../hooks/useTheme';
 import { useAuth } from '../../hooks/useAuth';
 import { useHasRole } from '../../hooks/useHasRole';
-import { Sun, Moon, Menu, X, ShoppingCart, ChevronDown, Coffee, LogIn, LogOut, User, LayoutDashboard, Key } from 'lucide-react';
+import { Sun, Moon, Menu, X, ShoppingCart, ChevronDown, Coffee, LogIn, LogOut, User, LayoutDashboard, Key, ShoppingBag, Clock, CupSoda } from 'lucide-react';
 import CartButton from '../cart/CartButton';
 import PasswordChangeModal from '../PasswordChangeModal';
+
+// Analytics helper function
+declare global {
+  interface Window {
+    analytics?: {
+      track: (event: string, properties?: Record<string, any>) => void;
+    };
+  }
+}
+
+const trackEvent = (event: string, properties?: Record<string, any>) => {
+  if (typeof window !== 'undefined' && window.analytics) {
+    window.analytics.track(event, properties);
+  }
+};
 
 const capitalizeFirstLetter = (str: string | undefined) => {
   if (!str) return '';
@@ -39,6 +54,8 @@ const NavBar = () => {
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const userDropdownRef = useRef<HTMLDivElement>(null);
+  const companyButtonRef = useRef<HTMLButtonElement>(null);
+  const userButtonRef = useRef<HTMLButtonElement>(null);
 
   const location = useLocation();
   const currentPath = location.pathname;
@@ -63,18 +80,51 @@ const NavBar = () => {
         setUserDropdownOpen(false);
       }
     };
+    
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setCompanyDropdownOpen(false);
+        setUserDropdownOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    
     document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
 
   const navLinkClasses = (isActive: boolean) =>
-    `px-2.5 py-2 rounded-lg text-base font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:outline-none ${
+    `px-2.5 py-2 rounded-lg text-base font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:outline-none ${
       isActive
         ? 'bg-primary/10 text-primary-600 dark:bg-primary/20 dark:text-primary-400'
         : 'text-muted-foreground'
     } hover:bg-primary/10 hover:text-primary-600 dark:hover:bg-primary/20 dark:hover:text-primary-400`;
+
+  const handleCompanyDropdownKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setCompanyDropdownOpen(!companyDropdownOpen);
+    }
+  };
+
+  const handleUserDropdownKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      setUserDropdownOpen(!userDropdownOpen);
+    }
+  };
+
+  const handleOrderNowClick = () => {
+    trackEvent('order_now_click');
+  };
+
+  const handleSignInClick = () => {
+    trackEvent('signin_click');
+  };
 
   const dropdownItemClasses =
     'flex items-center w-full px-3 py-2 text-sm text-muted-foreground hover:bg-primary/10 dark:hover:bg-primary/20 hover:text-primary-600 dark:hover:text-primary-400 transition-colors rounded-md no-underline hover:no-underline';
@@ -86,7 +136,7 @@ const NavBar = () => {
     currentPath.startsWith('/calendar');
 
   const mobileLinkClasses = (isActive: boolean) =>
-    `flex items-center px-4 py-3 rounded-lg text-base font-medium transition-colors no-underline hover:no-underline ${
+    `flex items-center px-4 py-3 rounded-lg text-base font-semibold transition-colors no-underline hover:no-underline ${
       isActive
         ? 'bg-primary/10 text-primary-600 dark:bg-primary/20 dark:text-primary-400'
         : 'text-muted-foreground hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary/10 dark:hover:bg-primary/10'
@@ -118,7 +168,7 @@ const NavBar = () => {
             </Link>
           </div>
 
-          <div className="hidden md:flex items-center">
+          <div className="hidden md:flex items-center space-x-1">
             {/* Main Navigation */}
             <div className="flex items-center space-x-1">
               <div
@@ -128,13 +178,15 @@ const NavBar = () => {
                 onMouseLeave={() => setCompanyDropdownOpen(false)}
               >
                 <button
+                  ref={companyButtonRef}
                   onClick={() => setCompanyDropdownOpen(!companyDropdownOpen)}
+                  onKeyDown={handleCompanyDropdownKeyDown}
                   className={`flex items-center no-underline hover:no-underline ${navLinkClasses(isCompanyActive)}`}
                   aria-expanded={companyDropdownOpen}
                   aria-haspopup="true"
                 >
                   Company
-                  <ChevronDown className={`h-4 w-4 ml-1 transition-transform duration-200 ${companyDropdownOpen ? 'rotate-180' : 'rotate-0'}`} />
+                  <ChevronDown className={`h-4 w-4 ml-1 transition-transform transition-opacity duration-200 ease-out transform-gpu will-change-transform opacity-80 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${companyDropdownOpen ? 'rotate-45 scale-110' : 'rotate-0 scale-100'} motion-reduce:rotate-0 motion-reduce:scale-100`} />
                 </button>
                 {companyDropdownOpen && (
                   <div
@@ -155,17 +207,19 @@ const NavBar = () => {
 
               <Link
                 to="/menu"
-                className={`no-underline hover:no-underline ${navLinkClasses(currentPath === '/menu')}`}
+                onClick={handleOrderNowClick}
+                className="group inline-flex items-center justify-center px-6 py-2.5 rounded-lg text-base font-bold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 no-underline shadow-md hover:shadow-lg transform hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.98]"
               >
-                Order Now
+                <CupSoda className="w-4 h-4 mr-2 text-primary-foreground transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1 group-hover:text-amber-300 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:translate-y-0" />
+                <span>Order Now</span>
               </Link>
             </div>
 
             {/* Visual Separator */}
-            <div className="h-6 w-px bg-border mx-6" />
+            <div className="h-6 w-px bg-muted-foreground/30 mx-2" />
 
             {/* User Actions Section */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-1">
               {/* Cart */}
               <div className="relative">
                 <CartButton />
@@ -180,13 +234,16 @@ const NavBar = () => {
                   onMouseLeave={() => setUserDropdownOpen(false)}
                 >
                   <button
+                    ref={userButtonRef}
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
-                    className="flex items-center p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
+                    onKeyDown={handleUserDropdownKeyDown}
+                    className="flex items-center p-2 rounded-lg text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
                     aria-expanded={userDropdownOpen}
+                    aria-haspopup="true"
                   >
                     <User className="h-5 w-5" />
-                    <span className="ml-2 text-sm font-medium hidden lg:block">{getDisplayName(authState.user)}</span>
-                    <ChevronDown className={`h-4 w-4 ml-1 transition-transform duration-200 ${userDropdownOpen ? 'rotate-180' : 'rotate-0'}`} />
+                    <span className="ml-2 text-base font-medium hidden lg:block">{getDisplayName(authState.user)}</span>
+                    <ChevronDown className={`h-4 w-4 ml-1 transition-transform transition-opacity duration-200 ease-out transform-gpu will-change-transform opacity-80 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${userDropdownOpen ? 'rotate-45 scale-110' : 'rotate-0 scale-100'} motion-reduce:rotate-0 motion-reduce:scale-100`} />
                   </button>
                   {userDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95 overflow-hidden">
@@ -206,6 +263,9 @@ const NavBar = () => {
                               <LayoutDashboard className="h-4 w-4 mr-2" /> Employee Dashboard
                             </Link>
                           )}
+                          <Link to="/track-order" className={dropdownItemClasses} onClick={() => setUserDropdownOpen(false)}>
+                            <Clock className="h-4 w-4 mr-2" /> Track Order
+                          </Link>
                           <button
                             onClick={() => {
                               setPasswordModalOpen(true);
@@ -228,10 +288,10 @@ const NavBar = () => {
               ) : (
                 <Link
                   to="/login"
-                  className="group inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-medium text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 no-underline shadow-sm"
+                  onClick={handleSignInClick}
+                  className={`no-underline hover:no-underline ${navLinkClasses(false)}`}
                 >
-                  <LogIn className="w-4 h-4 mr-2 text-primary-foreground transition-transform duration-300 group-hover:translate-x-1 group-hover:text-amber-300" />
-                  <span>Sign In</span>
+                  Sign In
                 </Link>
               )}
 
@@ -267,6 +327,21 @@ const NavBar = () => {
               <Link to="/events" className={mobileLinkClasses(currentPath === '/events')} onClick={() => setMobileMenuOpen(false)}>Events</Link>
               <Link to="/contact" className={mobileLinkClasses(currentPath === '/contact')} onClick={() => setMobileMenuOpen(false)}>Contact</Link>
               <Link to="/calendar" className={mobileLinkClasses(currentPath === '/calendar')} onClick={() => setMobileMenuOpen(false)}>Calendar</Link>
+              
+              {/* Prominent Order Now Button for Mobile */}
+              <div className="py-2">
+                <Link
+                  to="/menu"
+                  onClick={() => {
+                    handleOrderNowClick();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="group inline-flex items-center justify-center w-full px-6 py-3 rounded-lg text-base font-bold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 no-underline shadow-md hover:shadow-lg transform hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.98]"
+                >
+                  <CupSoda className="w-5 h-5 mr-2 text-primary-foreground transition-all duration-300 group-hover:scale-110 group-hover:-translate-y-1 group-hover:text-amber-300 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:translate-y-0" />
+                  <span>Order Now</span>
+                </Link>
+              </div>
               <div className="border-t border-border my-2" />
               {authState.isAuthenticated ? (
                 <>
@@ -285,8 +360,8 @@ const NavBar = () => {
                   </button>
                 </>
               ) : (
-                <Link to="/login" className={mobileLinkClasses(false)} onClick={() => setMobileMenuOpen(false)}>
-                  <LogIn className="h-5 w-5 mr-2" /> Login
+                <Link to="/login" className={`${mobileLinkClasses(false)}`} onClick={() => setMobileMenuOpen(false)}>
+                  Sign In
                 </Link>
               )}
               <div className="border-t border-border my-2" />

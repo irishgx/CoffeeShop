@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import ThemeProvider from './context/ThemeProvider';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
+import { UserProfileProvider } from './context/UserProfileContext';
 import NavBar from './components/layout/NavBar';
 import Footer from './components/layout/Footer';
 import LoadingSpinner from './components/ui/LoadingSpinner';
@@ -32,6 +33,10 @@ const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
 const CompanyDashboard = lazy(() => import('./pages/Dashboard'));
 const EmployeeDashboard = lazy(() => import('./pages/EmployeeDashboard'));
 const LoginPage = lazy(() => import('./pages/LoginPage'));
+const Checkout = lazy(() => import('./pages/Checkout'));
+const OrderDetails = lazy(() => import('./pages/OrderDetails'));
+const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation'));
+const TrackOrder = lazy(() => import('./pages/TrackOrder'));
 const ManageEmployees = lazy(() => import('./components/ManageEmployees'));
 
 // Add prefetching for better performance
@@ -74,8 +79,9 @@ const App = () => {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <AuthProvider>
-          <CartProvider>
-            <ParallaxProvider>
+          <UserProfileProvider>
+            <CartProvider>
+              <ParallaxProvider>
               <Router>
                 <div className="flex flex-col min-h-screen">
                   <NavBar />
@@ -94,6 +100,10 @@ const App = () => {
                         <Route path="/register" element={<RegisterPage />} />
                         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                         <Route path="/reset-password" element={<ResetPasswordPage />} />
+                        <Route path="/checkout" element={<Checkout />} />
+                        <Route path="/order/:orderId" element={<OrderDetails />} />
+                        <Route path="/order/confirmation/:orderId" element={<OrderConfirmation />} />
+                        <Route path="/track-order" element={<TrackOrder />} />
                         <Route
                           path="/company-dashboard"
                           element={
@@ -137,8 +147,9 @@ const App = () => {
                   <Footer />
                 </div>
               </Router>
-            </ParallaxProvider>
-          </CartProvider>
+              </ParallaxProvider>
+            </CartProvider>
+          </UserProfileProvider>
         </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
