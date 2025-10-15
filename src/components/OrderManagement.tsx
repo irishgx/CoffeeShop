@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
+import { Card } from './ui/Card';
 import { Link } from 'react-router-dom';
 import { Clock, MapPin, CreditCard, Eye, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
+import { Button } from './ui/Button';
 
 interface OrderItem {
   id: string;
@@ -135,13 +137,10 @@ const OrderManagement: React.FC = () => {
           <h2 className="text-2xl font-bold text-foreground">Order Management</h2>
           <p className="text-muted-foreground">Manage and track customer orders</p>
         </div>
-        <button
-          onClick={loadOrders}
-          className="group flex items-center px-4 py-2 text-sm font-medium text-muted-foreground bg-muted rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors motion-safe:hover:scale-[1.02] motion-reduce:hover:scale-100"
-        >
+        <Button onClick={loadOrders} variant="secondary" size="sm" className="group">
           <RefreshCw className="h-4 w-4 mr-2 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:rotate-180 motion-reduce:group-hover:rotate-0" />
           Refresh
-        </button>
+        </Button>
       </div>
 
       {/* Filters */}
@@ -176,7 +175,7 @@ const OrderManagement: React.FC = () => {
       ) : (
         <div className="space-y-4">
           {filteredOrders.map((order) => (
-            <div key={order.id} className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+            <Card key={order.id} className="hover:shadow-lg transition-all duration-300">
               <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 {/* Order Info */}
                 <div className="flex-1">
@@ -215,36 +214,29 @@ const OrderManagement: React.FC = () => {
 
                 {/* Actions */}
                 <div className="flex flex-col sm:flex-row gap-2">
-                          <Link
-                            to={`/order/${order.id}`}
-                            className="group flex items-center justify-center px-4 py-2 text-sm font-medium text-muted-foreground bg-muted rounded-lg hover:bg-primary hover:text-primary-foreground transition-colors motion-safe:hover:scale-[1.02] motion-reduce:hover:scale-100"
-                          >
+                          <Link to={`/order/${order.id}`} className="group">
+                    <Button variant="secondary" size="sm" className="w-full sm:w-auto">
                     <Eye className="h-4 w-4 mr-2 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 motion-reduce:group-hover:scale-100" />
                     View Details
+                    </Button>
                   </Link>
                   
                   {getNextStatus(order.status) && (
-                    <button
-                      onClick={() => updateOrderStatus(order.id, getNextStatus(order.status)!)}
-                      className="group flex items-center justify-center px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 transition-all duration-200 motion-safe:hover:scale-[1.02] motion-reduce:hover:scale-100 shadow-sm hover:shadow-md"
-                    >
+                    <Button onClick={() => updateOrderStatus(order.id, getNextStatus(order.status)!)} size="sm" className="group">
                       <CheckCircle className="h-4 w-4 mr-2 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 motion-reduce:group-hover:scale-100" />
                       Mark as {getNextStatus(order.status)?.charAt(0).toUpperCase()}{getNextStatus(order.status)?.slice(1)}
-                    </button>
+                    </Button>
                   )}
                   
                   {order.status !== 'cancelled' && order.status !== 'delivered' && (
-                    <button
-                      onClick={() => updateOrderStatus(order.id, 'cancelled')}
-                      className="group flex items-center justify-center px-4 py-2 text-sm font-medium text-red-600 bg-red-50 dark:bg-red-900/20 rounded-lg hover:bg-red-600 hover:text-white transition-colors motion-safe:hover:scale-[1.02] motion-reduce:hover:scale-100"
-                    >
+                    <Button onClick={() => updateOrderStatus(order.id, 'cancelled')} variant="destructive" size="sm" className="group">
                       <XCircle className="h-4 w-4 mr-2 motion-safe:transition-transform motion-safe:duration-200 motion-safe:group-hover:scale-110 motion-reduce:group-hover:scale-100" />
                       Cancel Order
-                    </button>
+                    </Button>
                   )}
                 </div>
               </div>
-            </div>
+            </Card>
           ))}
         </div>
       )}

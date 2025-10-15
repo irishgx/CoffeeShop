@@ -127,7 +127,7 @@ const NavBar = () => {
   };
 
   const dropdownItemClasses =
-    'flex items-center w-full px-3 py-2 text-sm text-muted-foreground hover:bg-primary/10 dark:hover:bg-primary/20 hover:text-primary-600 dark:hover:text-primary-400 transition-colors rounded-md no-underline hover:no-underline';
+    'flex items-center w-full px-3 py-2 text-sm text-muted-foreground hover:bg-primary/10 dark:hover:bg-primary/20 hover:text-primary-600 dark:hover:text-primary-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 transition-colors rounded-md no-underline hover:no-underline';
 
   const isCompanyActive =
     currentPath.startsWith('/about') ||
@@ -136,7 +136,7 @@ const NavBar = () => {
     currentPath.startsWith('/calendar');
 
   const mobileLinkClasses = (isActive: boolean) =>
-    `flex items-center px-4 py-3 rounded-lg text-base font-semibold transition-colors no-underline hover:no-underline ${
+    `flex items-center px-4 py-3 rounded-lg text-base font-semibold transition-colors no-underline hover:no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 ${
       isActive
         ? 'bg-primary/10 text-primary-600 dark:bg-primary/20 dark:text-primary-400'
         : 'text-muted-foreground hover:text-primary-600 dark:hover:text-primary-400 hover:bg-primary/10 dark:hover:bg-primary/10'
@@ -168,9 +168,9 @@ const NavBar = () => {
             </Link>
           </div>
 
-          <div className="hidden md:flex items-center space-x-1">
+          <div className="hidden md:flex items-center space-x-2">
             {/* Main Navigation */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               <div
                 className="relative py-4 -my-4"
                 ref={dropdownRef}
@@ -181,12 +181,12 @@ const NavBar = () => {
                   ref={companyButtonRef}
                   onClick={() => setCompanyDropdownOpen(!companyDropdownOpen)}
                   onKeyDown={handleCompanyDropdownKeyDown}
-                  className={`flex items-center no-underline hover:no-underline ${navLinkClasses(isCompanyActive)}`}
+                  className={`group flex items-center no-underline hover:no-underline ${navLinkClasses(isCompanyActive)}`}
                   aria-expanded={companyDropdownOpen}
                   aria-haspopup="true"
                 >
                   Company
-                  <ChevronDown className={`h-4 w-4 ml-1 transition-transform transition-opacity duration-200 ease-out transform-gpu will-change-transform opacity-80 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${companyDropdownOpen ? 'rotate-45 scale-110' : 'rotate-0 scale-100'} motion-reduce:rotate-0 motion-reduce:scale-100`} />
+                  <ChevronDown aria-hidden="true" className={`h-4 w-4 ml-1 transition-transform transition-opacity duration-200 ease-out transform-gpu will-change-transform opacity-80 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${companyDropdownOpen ? 'rotate-45 scale-110' : 'rotate-0 scale-100'} motion-reduce:rotate-0 motion-reduce:scale-100`} />
                 </button>
                 {companyDropdownOpen && (
                   <div
@@ -216,10 +216,10 @@ const NavBar = () => {
             </div>
 
             {/* Visual Separator */}
-            <div className="h-6 w-px bg-muted-foreground/30 mx-2" />
+            <div className="h-6 w-px bg-muted-foreground/30 mx-3" />
 
             {/* User Actions Section */}
-            <div className="flex items-center space-x-1">
+            <div className="flex items-center space-x-2">
               {/* Cart */}
               <div className="relative">
                 <CartButton />
@@ -237,13 +237,13 @@ const NavBar = () => {
                     ref={userButtonRef}
                     onClick={() => setUserDropdownOpen(!userDropdownOpen)}
                     onKeyDown={handleUserDropdownKeyDown}
-                    className="flex items-center p-2 rounded-lg text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
+                    className="group flex items-center p-2 rounded-lg text-base font-medium text-muted-foreground hover:text-foreground hover:bg-muted/50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring transition-colors"
                     aria-expanded={userDropdownOpen}
                     aria-haspopup="true"
                   >
                     <User className="h-5 w-5" />
                     <span className="ml-2 text-base font-medium hidden lg:block">{getDisplayName(authState.user)}</span>
-                    <ChevronDown className={`h-4 w-4 ml-1 transition-transform transition-opacity duration-200 ease-out transform-gpu will-change-transform opacity-80 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${userDropdownOpen ? 'rotate-45 scale-110' : 'rotate-0 scale-100'} motion-reduce:rotate-0 motion-reduce:scale-100`} />
+                    <ChevronDown aria-hidden="true" className={`h-4 w-4 ml-1 transition-transform transition-opacity duration-200 ease-out transform-gpu will-change-transform opacity-80 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${userDropdownOpen ? 'rotate-45 scale-110' : 'rotate-0 scale-100'} motion-reduce:rotate-0 motion-reduce:scale-100`} />
                   </button>
                   {userDropdownOpen && (
                     <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95 overflow-hidden">
@@ -306,7 +306,7 @@ const NavBar = () => {
             </div>
           </div>
 
-          <div className="flex items-center space-x-1 sm:space-x-2 md:hidden">
+          <div className="flex items-center space-x-2 md:hidden">
             <CartButton />
             <button
               type="button"
@@ -321,7 +321,7 @@ const NavBar = () => {
 
         {mobileMenuOpen && (
           <div className="md:hidden fixed inset-x-0 top-16 bg-background/95 backdrop-blur-md shadow-lg border-t border-border max-h-[calc(100vh-4rem)] overflow-y-auto">
-            <div className="pt-2 pb-3 space-y-1 px-4">
+            <div className="pt-3 pb-4 space-y-2 px-4">
               <Link to="/about" className={mobileLinkClasses(currentPath === '/about')} onClick={() => setMobileMenuOpen(false)}>About Us</Link>
               <Link to="/blog" className={mobileLinkClasses(currentPath === '/blog')} onClick={() => setMobileMenuOpen(false)}>Blog</Link>
               <Link to="/events" className={mobileLinkClasses(currentPath === '/events')} onClick={() => setMobileMenuOpen(false)}>Events</Link>
@@ -342,7 +342,7 @@ const NavBar = () => {
                   <span>Order Now</span>
                 </Link>
               </div>
-              <div className="border-t border-border my-2" />
+              <div className="border-t border-border my-3" />
               {authState.isAuthenticated ? (
                 <>
                   {hasOwnerRole && (
@@ -364,7 +364,7 @@ const NavBar = () => {
                   Sign In
                 </Link>
               )}
-              <div className="border-t border-border my-2" />
+              <div className="border-t border-border my-3" />
               <button onClick={toggleTheme} className={`${mobileLinkClasses(false)} w-full`}>
                 {theme === 'dark' ? <Sun className="h-5 w-5 mr-2" /> : <Moon className="h-5 w-5 mr-2" />}
                 {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}

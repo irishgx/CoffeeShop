@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Card } from './ui/Card';
 import { 
   BarChart3, 
   TrendingUp, 
@@ -354,7 +355,7 @@ const AnalyticsOverview: React.FC = () => {
 
       {/* Key Metrics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Total Revenue</p>
@@ -368,9 +369,9 @@ const AnalyticsOverview: React.FC = () => {
             </div>
             <DollarSign className="h-8 w-8 text-green-600" />
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Total Customers</p>
@@ -381,9 +382,9 @@ const AnalyticsOverview: React.FC = () => {
             </div>
             <Users className="h-8 w-8 text-blue-600" />
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Average Order Value</p>
@@ -394,9 +395,9 @@ const AnalyticsOverview: React.FC = () => {
             </div>
             <ShoppingCart className="h-8 w-8 text-purple-600" />
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm font-medium text-muted-foreground">Customer Retention</p>
@@ -407,13 +408,13 @@ const AnalyticsOverview: React.FC = () => {
             </div>
             <Target className="h-8 w-8 text-orange-600" />
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Revenue Trend Chart */}
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <h3 className="text-lg font-semibold text-foreground mb-4">Revenue Trend</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -445,10 +446,10 @@ const AnalyticsOverview: React.FC = () => {
               </LineChart>
             </ResponsiveContainer>
           </div>
-        </div>
+        </Card>
 
         {/* Customer Segments Chart */}
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <h3 className="text-lg font-semibold text-foreground mb-4">Customer Segments</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
@@ -490,12 +491,12 @@ const AnalyticsOverview: React.FC = () => {
               </div>
             ))}
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* Additional Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <div className="flex items-center space-x-3">
             <Package className="h-6 w-6 text-blue-600" />
             <div>
@@ -503,9 +504,9 @@ const AnalyticsOverview: React.FC = () => {
               <p className="text-lg font-bold text-foreground">{formatCurrency(data.totalInventoryValue)}</p>
             </div>
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <div className="flex items-center space-x-3">
             <Target className="h-6 w-6 text-red-600" />
             <div>
@@ -513,9 +514,9 @@ const AnalyticsOverview: React.FC = () => {
               <p className="text-lg font-bold text-foreground">{data.lowStockItems}</p>
             </div>
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <div className="flex items-center space-x-3">
             <Users className="h-6 w-6 text-green-600" />
             <div>
@@ -523,9 +524,9 @@ const AnalyticsOverview: React.FC = () => {
               <p className="text-lg font-bold text-foreground">{data.activeShifts}/{data.totalEmployees}</p>
             </div>
           </div>
-        </div>
+        </Card>
 
-        <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+        <Card className="hover:shadow-lg transition-all duration-300">
           <div className="flex items-center space-x-3">
             <Calendar className="h-6 w-6 text-purple-600" />
             <div>
@@ -533,11 +534,11 @@ const AnalyticsOverview: React.FC = () => {
               <p className="text-lg font-bold text-foreground">{data.upcomingEvents}</p>
             </div>
           </div>
-        </div>
+        </Card>
       </div>
 
       {/* Top Selling Items */}
-      <div className="bg-card p-6 rounded-lg shadow-md hover:shadow-lg transition-all duration-300">
+      <Card className="hover:shadow-lg transition-all duration-300">
         <h3 className="text-lg font-semibold text-foreground mb-4">Top Selling Items</h3>
         <div className="space-y-3">
           {data.topSellingItems.map((item, index) => (
@@ -558,7 +559,7 @@ const AnalyticsOverview: React.FC = () => {
             </div>
           ))}
         </div>
-      </div>
+      </Card>
     </div>
   );
 };

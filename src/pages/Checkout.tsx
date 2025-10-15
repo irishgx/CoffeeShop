@@ -4,6 +4,7 @@ import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 import { CreditCard, MapPin, User, Phone, Mail, ShoppingBag, ArrowLeft, CheckCircle, ArrowRight, Check } from 'lucide-react';
 import { createOrder, notifyDashboard } from '../api/orders';
+import { Button } from '../components/ui/Button';
 
 // Analytics helper function
 declare global {
@@ -479,18 +480,12 @@ const Checkout: React.FC = () => {
                 </div>
                 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <button
-                    onClick={handleBackToMenu}
-                    className="px-6 py-2 border border-border rounded-lg hover:bg-muted transition-colors"
-                  >
+                  <Button onClick={handleBackToMenu} variant="secondary">
                     Continue Shopping
-                  </button>
-                  <button
-                    onClick={handleViewOrder}
-                    className="px-6 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-                  >
+                  </Button>
+                  <Button onClick={handleViewOrder}>
                     View Order Details
-                  </button>
+                  </Button>
                 </div>
               </div>
             )}
@@ -535,21 +530,15 @@ const Checkout: React.FC = () => {
               </div>
               
               {step !== 'confirmation' && (
-                <button
+                <Button
                   onClick={handleNextStep}
-                  disabled={isProcessing}
-                  className="group w-full mt-6 bg-primary text-primary-foreground py-3 rounded-lg font-semibold hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all motion-safe:duration-200 motion-safe:hover:scale-[1.03] motion-safe:hover:-translate-y-[2px] motion-safe:active:scale-95 motion-reduce:hover:scale-100 motion-reduce:hover:translate-y-0 motion-reduce:active:scale-100"
+                  isLoading={isProcessing}
+                  className="group w-full mt-6 py-3"
                   aria-label={step === 'info' ? 'Continue to payment' : 'Place order'}
                   aria-busy={isProcessing}
                 >
                   <span className="flex items-center justify-center">
-                    {isProcessing ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary-foreground mr-2" />
-                        <span>Processing...</span>
-                        <span className="sr-only">Processing your order, please wait</span>
-                      </>
-                    ) : step === 'info' ? (
+                    {step === 'info' ? (
                       <>
                         <span>Continue to Payment</span>
                         <ArrowRight className="w-4 h-4 ml-2 text-primary-foreground motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:scale-110 motion-safe:group-hover:-translate-y-0.5 motion-reduce:group-hover:scale-100 motion-reduce:group-hover:translate-y-0" />
@@ -561,7 +550,7 @@ const Checkout: React.FC = () => {
                       </>
                     )}
                   </span>
-                </button>
+                </Button>
               )}
             </div>
           </div>

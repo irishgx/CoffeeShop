@@ -1,5 +1,7 @@
 // src/components/POSSystem.tsx
 import React, { useState, useEffect, useMemo } from 'react';
+import { Card } from './ui/Card';
+import { Button } from './ui/Button';
 import { 
   ShoppingCart, 
   Plus, 
@@ -302,9 +304,9 @@ const POSSystem: React.FC = () => {
         {/* Menu Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredMenuItems.map(item => (
-            <div
+            <Card
               key={item.id}
-              className="group bg-card p-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-[1.02] flex flex-col min-h-[160px]"
+              className="group p-4 rounded-lg shadow-md hover:shadow-lg transition-all duration-300 cursor-pointer hover:scale-[1.02] flex flex-col min-h-[160px]"
               onClick={() => addToCart(item)}
             >
               <div className="flex justify-between items-start mb-3 min-h-[2.5rem]">
@@ -333,7 +335,7 @@ const POSSystem: React.FC = () => {
                 </span>
               </div>
               <div className="absolute inset-0 rounded-xl bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-            </div>
+            </Card>
           ))}
         </div>
       </div>
@@ -383,7 +385,7 @@ const POSSystem: React.FC = () => {
             {/* Scrollable Cart Items */}
             <div className="space-y-3 flex-1 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent min-h-0">
               {cart.map(item => (
-                <div key={item.menuItem.id} className="bg-card/80 backdrop-blur-sm p-4 rounded-xl hover:bg-card transition-all duration-200 shadow-sm border border-border/30">
+                <div key={item.menuItem.id} className="bg-card p-4 rounded-xl transition-colors duration-200 shadow-sm hover:shadow-md">
                   <div className="flex justify-between items-start mb-3">
                     <div className="flex-1 pr-2">
                       <h4 className="font-semibold text-card-foreground text-sm leading-tight break-words">
@@ -462,31 +464,54 @@ const POSSystem: React.FC = () => {
               </div>
             </div>
 
-            {/* Payment Method */}
-            <div className="mb-6">
-              <label className="block text-sm font-semibold text-foreground mb-3">
-                Payment Method
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                {paymentMethods.map(method => {
-                  const Icon = method.icon;
-                  return (
-                    <button
-                      key={method.type}
-                      onClick={() => setPaymentMethod(method.type)}
-                      className={`p-4 rounded-xl transition-all duration-200 flex items-center gap-3 ${
-                        paymentMethod === method.type
-                          ? 'bg-primary text-primary-foreground shadow-lg ring-2 ring-primary/30 scale-105'
-                          : 'bg-muted/50 hover:bg-muted hover:scale-105 shadow-sm border border-border/30'
-                      }`}
-                    >
-                      <Icon className="h-5 w-5" />
-                      <span className="text-sm font-medium">{method.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+          {/* Payment Method */}
+          <div className="mb-6">
+            <label className="block text-sm font-semibold text-foreground mb-3">
+              Payment Method
+            </label>
+            <div
+              className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+              role="radiogroup"
+              aria-label="Payment Method"
+              onKeyDown={(e) => {
+                const currentIndex = paymentMethods.findIndex(m => m.type === paymentMethod);
+                if (currentIndex === -1) return;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+                  const next = (currentIndex + 1) % paymentMethods.length;
+                  setPaymentMethod(paymentMethods[next].type);
+                  e.preventDefault();
+                }
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+                  const prev = (currentIndex - 1 + paymentMethods.length) % paymentMethods.length;
+                  setPaymentMethod(paymentMethods[prev].type);
+                  e.preventDefault();
+                }
+              }}
+            >
+              {paymentMethods.map(method => {
+                const Icon = method.icon;
+                const selected = paymentMethod === method.type;
+                return (
+                  <button
+                    key={method.type}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => setPaymentMethod(method.type)}
+                    className={`p-4 rounded-xl transition-colors duration-150 flex items-center gap-3 justify-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
+                      selected
+                        ? 'bg-primary text-primary-foreground shadow-md ring-2 ring-primary/30'
+                        : 'bg-muted/60 hover:bg-muted text-foreground shadow-sm border border-border/30'
+                    }`}
+                  >
+                    <Icon className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+                    <span className="text-sm font-medium whitespace-nowrap overflow-hidden text-ellipsis">{method.label}</span>
+                  </button>
+                );
+              })}
             </div>
+          </div>
 
             {/* Cash Payment */}
             {paymentMethod === 'cash' && (
@@ -522,30 +547,19 @@ const POSSystem: React.FC = () => {
 
             {/* Action Buttons */}
             <div className="space-y-3">
-              <button
+              <Button
                 onClick={processPayment}
+                isLoading={isProcessing}
                 disabled={isProcessing || (paymentMethod === 'cash' && cashReceived < cartTotals.total)}
-                className="w-full py-4 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3 font-semibold text-lg shadow-lg hover:shadow-xl transition-all duration-200 disabled:hover:shadow-lg"
+                className="w-full py-4 rounded-xl flex items-center justify-center gap-3 font-semibold text-lg shadow-lg hover:shadow-xl"
               >
-                {isProcessing ? (
-                  <>
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-                    Processing Payment...
-                  </>
-                ) : (
-                  <>
-                    <Calculator className="h-5 w-5" />
-                    Process Payment - ${cartTotals.total.toFixed(2)}
-                  </>
-                )}
-              </button>
-              <button
-                onClick={clearCart}
-                className="w-full py-3 rounded-xl hover:bg-muted/80 transition-all duration-200 shadow-sm border border-border/30 hover:border-border/50 flex items-center justify-center gap-2 text-muted-foreground hover:text-foreground"
-              >
+                {!isProcessing && <Calculator className="h-5 w-5" />}
+                {isProcessing ? 'Processing Payment...' : `Process Payment - $${cartTotals.total.toFixed(2)}`}
+              </Button>
+              <Button onClick={clearCart} variant="secondary" className="w-full py-3 rounded-xl flex items-center justify-center gap-2">
                 <Trash2 className="h-4 w-4" />
                 Clear Cart
-              </button>
+              </Button>
             </div>
           </div>
         )}
