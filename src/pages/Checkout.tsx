@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useCart } from '../hooks/useCart';
 import { useAuth } from '../hooks/useAuth';
 import { CreditCard, MapPin, User, Phone, Mail, ShoppingBag, ArrowLeft, CheckCircle, ArrowRight, Check } from 'lucide-react';
+import { CardElement, useElements, useStripe } from '@stripe/react-stripe-js';
 import { createOrder, notifyDashboard } from '../api/orders';
 import { Button } from '../components/ui/Button';
 
@@ -43,7 +44,16 @@ const Checkout: React.FC = () => {
   const navigate = useNavigate();
   const { state: cartState, dispatch: cartDispatch, cartTotal } = useCart();
   const { state: authState } = useAuth();
+  const stripe = useStripe();
+  const elements = useElements();
   
+  // Ensure the page is scrolled to the top on mount/navigation
+  useEffect(() => {
+    if (typeof window !== 'undefined' && 'scrollTo' in window) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, []);
+
   const [step, setStep] = useState<'info' | 'payment' | 'confirmation'>('info');
   const [isProcessing, setIsProcessing] = useState(false);
   const [orderId, setOrderId] = useState<string>('');
@@ -59,6 +69,7 @@ const Checkout: React.FC = () => {
     zipCode: ''
   });
   
+  // Deprecated local card storage: handled by Stripe Elements now
   const [paymentInfo, setPaymentInfo] = useState<PaymentInfo>({
     cardNumber: '',
     expiryDate: '',
@@ -124,13 +135,13 @@ const Checkout: React.FC = () => {
     setPaymentInfo(prev => ({ ...prev, [field]: formattedValue }));
   };
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     if (step === 'info') {
       trackEvent('continue_to_payment_click');
       setStep('payment');
     } else if (step === 'payment') {
       trackEvent('place_order_click');
-      processOrder();
+      await processOrder();
     }
   };
 
@@ -138,6 +149,10 @@ const Checkout: React.FC = () => {
     setIsProcessing(true);
     
     try {
+      if (!stripe || !elements) {
+        throw new Error('Stripe not initialized');
+      }
+
       // Track order submission attempt
       trackEvent('order_submit_attempt', { 
         orderId: null, 
@@ -145,7 +160,24 @@ const Checkout: React.FC = () => {
         items: cartState.items.length 
       });
       
-      // Create order via API
+      // Create PaymentMethod via Stripe (tokenization)
+      const cardElement = elements.getElement(CardElement);
+      if (!cardElement) throw new Error('Card element not found');
+      const pmResult = await stripe.createPaymentMethod({
+        type: 'card',
+        card: cardElement,
+        billing_details: {
+          name: `${customerInfo.firstName} ${customerInfo.lastName}`.trim() || undefined,
+          email: customerInfo.email || undefined,
+          phone: customerInfo.phone || undefined,
+        },
+      });
+      if (pmResult.error) {
+        throw new Error(pmResult.error.message || 'Payment method creation failed');
+      }
+      const paymentMethodId = pmResult.paymentMethod?.id as string;
+
+      // Create order via API with paymentMethodId only
       const orderData = {
         customer: customerInfo,
         items: cartState.items,
@@ -154,7 +186,7 @@ const Checkout: React.FC = () => {
         tax,
         delivery: orderType === 'delivery' ? deliveryFee : 0,
         total,
-        paymentMethod: 'card'
+        paymentMethod: paymentMethodId
       };
       
       const { orderId: newOrderId } = await createOrder(orderData);
@@ -228,19 +260,19 @@ const Checkout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div className="bg-background">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Main Content */}
           <div className="lg:col-span-2">
             {step === 'info' && (
-              <div className="bg-card rounded-lg shadow-sm border border-border p-6">
-                <h2 className="text-xl font-semibold mb-6 flex items-center">
+              <div className="bg-card rounded-lg shadow-md p-6">
+                <h2 className="text-xl font-semibold mb-4 flex items-center">
                   <User className="h-5 w-5 mr-2 text-primary" />
                   Customer Information
                 </h2>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-2">
                       First Name *
@@ -249,7 +281,7 @@ const Checkout: React.FC = () => {
                       type="text"
                       value={customerInfo.firstName}
                       onChange={(e) => handleCustomerInfoChange('firstName', e.target.value)}
-                      className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                       required
                     />
                   </div>
@@ -261,13 +293,13 @@ const Checkout: React.FC = () => {
                       type="text"
                       value={customerInfo.lastName}
                       onChange={(e) => handleCustomerInfoChange('lastName', e.target.value)}
-                      className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                       required
                     />
                   </div>
                 </div>
                 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-2">
                       Email *
@@ -276,7 +308,7 @@ const Checkout: React.FC = () => {
                       type="email"
                       value={customerInfo.email}
                       onChange={(e) => handleCustomerInfoChange('email', e.target.value)}
-                      className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                       required
                     />
                   </div>
@@ -288,14 +320,14 @@ const Checkout: React.FC = () => {
                       type="tel"
                       value={customerInfo.phone}
                       onChange={(e) => handleCustomerInfoChange('phone', e.target.value)}
-                      className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                      className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                       required
                     />
                   </div>
                 </div>
 
                 {/* Order Type */}
-                <div className="mb-6">
+                <div className="mb-4">
                   <label className="block text-sm font-medium text-foreground mb-3">
                     Order Type *
                   </label>
@@ -303,10 +335,10 @@ const Checkout: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setOrderType('pickup')}
-                      className={`p-4 border rounded-lg text-center transition-colors ${
+                      className={`p-4 rounded-lg text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
                         orderType === 'pickup'
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-border hover:border-primary/50'
+                          ? 'bg-primary/10 text-primary ring-1 ring-primary/40'
+                          : 'bg-muted/60 hover:bg-muted text-foreground'
                       }`}
                     >
                       <MapPin className="h-6 w-6 mx-auto mb-2" />
@@ -316,10 +348,10 @@ const Checkout: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setOrderType('delivery')}
-                      className={`p-4 border rounded-lg text-center transition-colors ${
+                      className={`p-4 rounded-lg text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
                         orderType === 'delivery'
-                          ? 'border-primary bg-primary/10 text-primary'
-                          : 'border-border hover:border-primary/50'
+                          ? 'bg-primary/10 text-primary ring-1 ring-primary/40'
+                          : 'bg-muted/60 hover:bg-muted text-foreground'
                       }`}
                     >
                       <MapPin className="h-6 w-6 mx-auto mb-2" />
@@ -344,7 +376,7 @@ const Checkout: React.FC = () => {
                         required
                       />
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div>
                         <label className="block text-sm font-medium text-foreground mb-2">
                           City *
@@ -353,7 +385,7 @@ const Checkout: React.FC = () => {
                           type="text"
                           value={customerInfo.city}
                           onChange={(e) => handleCustomerInfoChange('city', e.target.value)}
-                          className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                           required
                         />
                       </div>
@@ -365,7 +397,7 @@ const Checkout: React.FC = () => {
                           type="text"
                           value={customerInfo.state}
                           onChange={(e) => handleCustomerInfoChange('state', e.target.value)}
-                          className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                           required
                         />
                       </div>
@@ -377,7 +409,7 @@ const Checkout: React.FC = () => {
                           type="text"
                           value={customerInfo.zipCode}
                           onChange={(e) => handleCustomerInfoChange('zipCode', e.target.value)}
-                          className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                        className="w-full px-3 py-2 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
                           required
                         />
                       </div>
@@ -388,8 +420,8 @@ const Checkout: React.FC = () => {
             )}
 
             {step === 'payment' && (
-              <div className="bg-card rounded-lg shadow-sm border border-border p-6">
-                <h2 className="text-xl font-semibold mb-6 flex items-center">
+              <div className="bg-card rounded-lg shadow-md p-6">
+                <h2 className="text-xl font-semibold mb-4 flex items-center">
                   <CreditCard className="h-5 w-5 mr-2 text-primary" />
                   Payment Information
                 </h2>
@@ -397,61 +429,10 @@ const Checkout: React.FC = () => {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-foreground mb-2">
-                      Card Number *
+                      Card Details *
                     </label>
-                    <input
-                      type="text"
-                      value={paymentInfo.cardNumber}
-                      onChange={(e) => handlePaymentInfoChangeFormatted('cardNumber', e.target.value)}
-                      placeholder="1234 5678 9012 3456"
-                      className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                      maxLength={19}
-                      required
-                    />
-                  </div>
-                  
-                  <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
-                      Cardholder Name *
-                    </label>
-                    <input
-                      type="text"
-                      value={paymentInfo.cardName}
-                      onChange={(e) => handlePaymentInfoChange('cardName', e.target.value)}
-                      placeholder="John Doe"
-                      className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                      required
-                    />
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-foreground mb-2">
-                        Expiry Date *
-                      </label>
-                      <input
-                        type="text"
-                        value={paymentInfo.expiryDate}
-                        onChange={(e) => handlePaymentInfoChangeFormatted('expiryDate', e.target.value)}
-                        placeholder="MM/YY"
-                        className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                        maxLength={5}
-                        required
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-foreground mb-2">
-                        CVV *
-                      </label>
-                      <input
-                        type="text"
-                        value={paymentInfo.cvv}
-                        onChange={(e) => handlePaymentInfoChangeFormatted('cvv', e.target.value)}
-                        placeholder="123"
-                        className="w-full px-3 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
-                        maxLength={4}
-                        required
-                      />
+                    <div className="px-3 py-2 rounded-lg bg-background border-input border">
+                      <CardElement options={{ hidePostalCode: true }} />
                     </div>
                   </div>
                 </div>
@@ -493,10 +474,10 @@ const Checkout: React.FC = () => {
 
           {/* Order Summary */}
           <div className="lg:col-span-1">
-            <div className="bg-card rounded-lg shadow-sm border border-border p-6 sticky top-8">
+            <div className="bg-card rounded-lg shadow-md p-6 sticky top-6">
               <h3 className="text-lg font-semibold mb-4">Order Summary</h3>
               
-              <div className="space-y-3 mb-6">
+              <div className="space-y-3 mb-3">
                 {cartState.items.map((item) => (
                   <div key={item.id} className="flex justify-between items-center">
                     <div className="flex-1">
@@ -533,7 +514,7 @@ const Checkout: React.FC = () => {
                 <Button
                   onClick={handleNextStep}
                   isLoading={isProcessing}
-                  className="group w-full mt-6 py-3"
+                  className="group w-full mt-4 py-3"
                   aria-label={step === 'info' ? 'Continue to payment' : 'Place order'}
                   aria-busy={isProcessing}
                 >

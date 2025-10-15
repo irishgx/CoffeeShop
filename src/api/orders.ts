@@ -22,7 +22,7 @@ export interface CreateOrderRequest {
   tax: number;
   delivery: number;
   total: number;
-  paymentMethod: string;
+  paymentMethod: string; // Stripe paymentMethodId (tokenized)
 }
 
 export interface CreateOrderResponse {

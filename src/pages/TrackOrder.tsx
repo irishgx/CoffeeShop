@@ -12,7 +12,7 @@ const TrackOrder: React.FC = () => {
       <div className="min-h-screen bg-background">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex justify-center">
-            <div className="max-w-md mx-auto bg-card rounded-lg shadow-sm border border-border p-8 text-center">
+            <div className="max-w-md mx-auto bg-card rounded-lg shadow-md p-8 text-center">
               <LogIn className="h-16 w-16 text-primary mx-auto mb-6" />
               <h2 className="text-2xl font-semibold text-foreground mb-4">Sign In Required</h2>
               <p className="text-muted-foreground mb-6">
@@ -27,7 +27,7 @@ const TrackOrder: React.FC = () => {
                 </Link>
                 <Link
                   to="/register"
-                  className="w-full border border-border text-foreground py-3 rounded-lg font-semibold hover:bg-muted transition-colors inline-block"
+                  className="w-full text-foreground py-3 rounded-lg font-semibold hover:bg-muted transition-colors inline-block bg-muted/60 hover:bg-muted/80"
                 >
                   Create Account
                 </Link>

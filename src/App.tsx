@@ -14,6 +14,8 @@ import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
 import { initializeUserData } from './utils/userMigration';
 import './utils/userDebug'; // Load debug utilities in development
+import { Elements } from '@stripe/react-stripe-js';
+import { getStripe } from './lib/stripe';
 
 // Create a client
 const queryClient = new QueryClient();
@@ -87,8 +89,9 @@ const App = () => {
                   <NavBar />
                   <Cart />
                   <main className="flex-grow">
-                    <Suspense fallback={<LoadingSpinner fullScreen />}>
-                      <Routes>
+                    <Elements stripe={getStripe()}>
+                      <Suspense fallback={<LoadingSpinner fullScreen />}>
+                        <Routes>
                         <Route path="/" element={<Home />} />
                         <Route path="/menu" element={<Menu />} />
                         <Route path="/about" element={<About />} />
@@ -140,9 +143,10 @@ const App = () => {
                             </ProtectedRoute>
                           }
                         />
-                      <Route path="*" element={<NotFound />} />
-                    </Routes>
-                  </Suspense>
+                        <Route path="*" element={<NotFound />} />
+                      </Routes>
+                    </Suspense>
+                    </Elements>
                   </main>
                   <Footer />
                 </div>

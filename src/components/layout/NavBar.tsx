@@ -57,6 +57,65 @@ const NavBar = () => {
   const userDropdownRef = useRef<HTMLDivElement>(null);
   const companyButtonRef = useRef<HTMLButtonElement>(null);
   const userButtonRef = useRef<HTMLButtonElement>(null);
+  
+  // Focus first item when dropdowns open
+  useEffect(() => {
+    if (companyDropdownOpen && dropdownRef.current) {
+      const firstItem = dropdownRef.current.querySelector('[role="menuitem"]') as HTMLElement | null;
+      firstItem?.focus();
+    }
+  }, [companyDropdownOpen]);
+
+  useEffect(() => {
+    if (userDropdownOpen && userDropdownRef.current) {
+      const firstItem = userDropdownRef.current.querySelector('[role="menuitem"]') as HTMLElement | null;
+      firstItem?.focus();
+    }
+  }, [userDropdownOpen]);
+
+  const handleRovingKeyDown = (
+    event: React.KeyboardEvent<HTMLElement>,
+    closeMenu: () => void,
+    focusButton: () => void
+  ) => {
+    const container = event.currentTarget as HTMLElement;
+    const items = Array.from(container.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    if (items.length === 0) return;
+    const currentIndex = items.findIndex((el) => el === document.activeElement);
+
+    switch (event.key) {
+      case 'ArrowDown': {
+        event.preventDefault();
+        const next = currentIndex >= 0 ? (currentIndex + 1) % items.length : 0;
+        items[next].focus();
+        break;
+      }
+      case 'ArrowUp': {
+        event.preventDefault();
+        const prev = currentIndex >= 0 ? (currentIndex - 1 + items.length) % items.length : items.length - 1;
+        items[prev].focus();
+        break;
+      }
+      case 'Home': {
+        event.preventDefault();
+        items[0].focus();
+        break;
+      }
+      case 'End': {
+        event.preventDefault();
+        items[items.length - 1].focus();
+        break;
+      }
+      case 'Escape': {
+        event.preventDefault();
+        closeMenu();
+        focusButton();
+        break;
+      }
+      default:
+        break;
+    }
+  };
 
   const location = useLocation();
   const currentPath = location.pathname;
@@ -195,6 +254,8 @@ const NavBar = () => {
                     className="absolute left-0 mt-2 w-max rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95"
                     role="menu"
                     id="company-menu"
+                    ref={dropdownRef}
+                    onKeyDown={(e) => handleRovingKeyDown(e, () => setCompanyDropdownOpen(false), () => companyButtonRef.current?.focus())}
                   >
                     <div className="py-1 space-y-1 p-1">
                       <Link to="/about" className={dropdownItemClasses} role="menuitem" onClick={() => setCompanyDropdownOpen(false)}>About Us</Link>
@@ -250,7 +311,13 @@ const NavBar = () => {
                     <ChevronDown aria-hidden="true" className={`h-4 w-4 ml-1 transition-transform transition-opacity duration-200 ease-out transform-gpu will-change-transform opacity-80 group-hover:opacity-100 motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out ${userDropdownOpen ? 'rotate-45 scale-110' : 'rotate-0 scale-100'} motion-reduce:rotate-0 motion-reduce:scale-100`} />
                   </button>
                   {userDropdownOpen && (
-                    <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95 overflow-hidden" id="user-menu" role="menu">
+                    <div
+                      className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-card ring-1 ring-border transition-all duration-150 origin-top animate-in fade-in zoom-in-95 overflow-hidden"
+                      id="user-menu"
+                      role="menu"
+                      ref={userDropdownRef}
+                      onKeyDown={(e) => handleRovingKeyDown(e, () => setUserDropdownOpen(false), () => userButtonRef.current?.focus())}
+                    >
                       <div className="py-1.5">
                         <div className="px-4 py-2.5 border-b border-border">
                           <div className="text-sm font-medium text-card-foreground truncate">{getDisplayName(authState.user)}</div>

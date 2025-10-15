@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { X, Plus, Minus, ShoppingCart } from 'lucide-react';
 import { useCart } from '../../hooks/useCart';
@@ -8,6 +8,40 @@ const Cart: React.FC = () => {
   const { state, dispatch, cartTotal } = useCart();
   const { items, isOpen } = state;
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    // Focus close button on open
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        dispatch({ type: 'TOGGLE_CART' });
+      }
+
+      if (e.key === 'Tab' && dialogRef.current) {
+        const focusable = dialogRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])'
+        );
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!first || !last) return;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          (last as HTMLElement).focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          (first as HTMLElement).focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, dispatch]);
+
   if (!isOpen) return null;
 
   return (
@@ -15,16 +49,17 @@ const Cart: React.FC = () => {
       <div className="absolute inset-0 bg-black/50" onClick={() => dispatch({ type: 'TOGGLE_CART' })} />
       
       <div className="fixed inset-y-0 right-0 flex max-w-full pl-10">
-        <div className="w-screen max-w-md">
+        <div className="w-screen max-w-md" role="dialog" aria-modal="true" aria-labelledby="cart-title" ref={dialogRef}>
           <div className="flex h-full flex-col bg-card shadow-xl">
             <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
               <div className="flex items-center justify-between border-b border-border pb-4">
-                <h2 className="text-xl font-semibold text-card-foreground">Your Cart</h2>
+                <h2 id="cart-title" className="text-xl font-semibold text-card-foreground">Your Cart</h2>
                 <button
                   type="button"
                   onClick={() => dispatch({ type: 'TOGGLE_CART' })}
                   className="rounded-full p-2 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-colors duration-200"
                   aria-label="Close cart"
+                  ref={closeButtonRef}
                 >
                   <X className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -121,7 +156,8 @@ const Cart: React.FC = () => {
                   <button
                     onClick={() => {
                       dispatch({ type: 'TOGGLE_CART' });
-                      navigate('/checkout');
+                      // Wait briefly for drawer close transition before navigating
+                      setTimeout(() => navigate('/checkout'), 150);
                     }}
                     className="group w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-semibold text-primary-foreground bg-primary hover:bg-primary/90 active:bg-primary/95 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 transition-all duration-200 shadow-md"
                   >

@@ -93,7 +93,7 @@ const OrderTracking: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Order Search */}
-      <div className="bg-card rounded-lg shadow-sm border border-border p-6">
+      <div className="bg-card rounded-lg shadow-md p-6">
         <div className="text-center mb-6">
           <Clock className="h-12 w-12 text-primary mx-auto mb-4" />
           <h2 className="text-2xl font-semibold text-foreground mb-2">Track Your Order</h2>
@@ -114,14 +114,14 @@ const OrderTracking: React.FC = () => {
                 value={orderId}
                 onChange={(e) => setOrderId(e.target.value)}
                 placeholder="e.g., ORD-1234567890"
-                className="w-full px-4 py-3 pl-10 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent"
+                className="w-full px-4 py-3 pl-10 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent bg-background text-foreground border-input"
               />
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             </div>
           </div>
 
           {error && (
-            <div className="text-red-600 text-sm bg-red-50 border border-red-200 rounded-lg p-3">
+            <div className="text-red-600 text-sm bg-red-50 rounded-lg p-3 border-0">
               {error}
             </div>
           )}
@@ -150,7 +150,7 @@ const OrderTracking: React.FC = () => {
 
       {/* Order History */}
       {authState.isAuthenticated && userOrders.length > 0 && (
-        <div className="bg-card rounded-lg shadow-sm border border-border p-6">
+        <div className="bg-card rounded-lg shadow-md p-6">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center">
               <History className="h-6 w-6 text-primary mr-3" />
@@ -167,7 +167,7 @@ const OrderTracking: React.FC = () => {
           {showHistory && (
             <div className="space-y-4">
               {userOrders.map((order) => (
-                <div key={order.id} className="border border-border rounded-lg p-4 hover:bg-muted/50 transition-colors">
+                <div key={order.id} className="rounded-lg p-4 hover:bg-muted/50 transition-colors bg-card/70">
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center space-x-3">
                       <h4 className="font-medium text-foreground">Order {order.id}</h4>
@@ -206,7 +206,7 @@ const OrderTracking: React.FC = () => {
 
       {/* No Orders Message */}
       {authState.isAuthenticated && userOrders.length === 0 && (
-        <div className="bg-card rounded-lg shadow-sm border border-border p-6 text-center">
+        <div className="bg-card rounded-lg shadow-md p-6 text-center">
           <User className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-foreground mb-2">No Orders Yet</h3>
           <p className="text-muted-foreground mb-4">
