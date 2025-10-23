@@ -663,9 +663,29 @@ const Events: React.FC = () => {
       </section>
 
       {/* CTA Section */}
-      <section className="bg-primary">
-        <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">
-          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+      <section 
+        className="relative"
+        style={{
+          backgroundImage: `url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1470&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'left center',
+          backgroundRepeat: 'no-repeat'
+        }}
+      >
+        {/* Gradient overlay from image to orange */}
+        <div 
+          className="absolute inset-0"
+          style={{
+            background: `linear-gradient(to right, 
+              transparent 0%, 
+              transparent 40%, 
+              hsl(var(--primary)) 60%, 
+              hsl(var(--primary)) 100%
+            )`
+          }}
+        />
+        <div className="relative z-10 max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">
+          <h2 className="text-3xl font-extrabold tracking-tight text-white sm:text-4xl" style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}>
             <span className="block">Ready to book your event?</span>
             <span className="block text-primary-100">Let's make it special together.</span>
           </h2>

@@ -58,7 +58,7 @@ const AccordionItem: React.FC<{ faq: FAQ; idx: number }> = ({ faq, idx }) => {
   return (
     <div className="bg-card shadow-md rounded-lg overflow-hidden transition-all duration-300 hover:shadow-lg">
       <button
-        className={`w-full flex items-center justify-between p-5 focus:outline-none transition-all duration-300 ${
+        className={`w-full flex items-center justify-between p-3 focus:outline-none transition-all duration-300 ${
           open ? "bg-muted" : ""
         }`}
         onClick={() => setOpen((o) => !o)}
@@ -66,8 +66,8 @@ const AccordionItem: React.FC<{ faq: FAQ; idx: number }> = ({ faq, idx }) => {
         aria-controls={`faq-panel-${idx}`}
         type="button"
       >
-        <span className="flex items-center text-lg font-semibold text-card-foreground">
-          <IconComponent className="w-6 h-6 text-primary mr-4 flex-shrink-0" />
+        <span className="flex items-center text-base font-semibold text-card-foreground">
+          <IconComponent className="w-5 h-5 text-primary mr-3 flex-shrink-0" />
           {faq.question}
         </span>
         <svg
@@ -86,7 +86,7 @@ const AccordionItem: React.FC<{ faq: FAQ; idx: number }> = ({ faq, idx }) => {
 
       <div
         id={`faq-panel-${idx}`}
-        className={`px-5 pb-5 pt-2 text-muted-foreground text-base transition-all duration-300 ease-in-out ${
+        className={`px-3 pb-3 pt-1 text-muted-foreground text-sm transition-all duration-300 ease-in-out ${
           open ? "max-h-96 opacity-100" : "max-h-0 opacity-0 overflow-hidden"
         }`}
       >

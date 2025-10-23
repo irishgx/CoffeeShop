@@ -107,7 +107,7 @@ const Footer: React.FC = () => {
         {/* Copyright */}
         <div className="mt-12 pt-8 border-t border-gray-200 dark:border-gray-700">
           <p className="text-center text-gray-500 dark:text-gray-400 text-sm">
-            &copy; {new Date().getFullYear()} Coffee Haven. All rights reserved.
+            &copy; {new Date().getFullYear()} Uncharted Grounds Coffee. All rights reserved.
           </p>
         </div>
       </div>
